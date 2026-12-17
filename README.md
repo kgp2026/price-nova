@@ -1,6 +1,6 @@
 # Price Nova — Multilingual Smart Price Comparison
 
-[![Price Nova Live Demo](./demo.svg)](https://kgp2026.github.io/price-nova/)
+[![Price Nova Live Demo](demo.svg)](https://kgp2026.github.io/price-nova/)
 
 **Price Nova** is a multilingual price-checking web app that helps anyone in India find **which platform/app offers the lowest price for a product** — in their own language across **all 22 scheduled Indian languages**.
 
