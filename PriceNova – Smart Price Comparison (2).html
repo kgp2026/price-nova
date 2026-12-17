@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PriceNova – Smart Price Comparison</title>
+<meta name="claude:search" content="A price comparison and price tracking prototype for Indian online stores, similar to BuyHatke. Search a product across electronics, sports, fashion, home and more, compare prices across Amazon, Flipkart, Croma and Reliance Digital, view a 30-day price history chart and set target-price alerts. Includes millions of generated sample products across sports, gaming, TVs, audio and gadgets; names and prices are illustrative, not live merchant data.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#14171f;--muted:#667085;--line:#e4e7ee;--accent:#4f46e5;--good:#0f9d58;--warn:#d97706;--c1:#ff9900;--c2:#2874f0;--c3:#0f9d58;--c4:#e11d48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1117;--card:#181b24;--text:#eceef4;--muted:#9aa3b5;--line:#2a2f3d;--accent:#8b85ff;--good:#34d399;--warn:#fbbf24}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1117;--card:#181b24;--text:#eceef4;--muted:#9aa3b5;--line:#2a2f3d;--accent:#8b85ff;--good:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.logo{font-weight:800;font-size:22px}.logo span{color:var(--accent)}
+nav button{background:none;border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hero h1{font-size:clamp(24px,5vw,34px);margin:6px 0 4px}.hero p{color:var(--muted);margin:0 0 14px}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:0 20px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--text);border:1px solid var(--line);padding:9px 14px}
+.chips{display:flex;overflow-x:auto;gap:8px;margin:12px 0 20px;padding-bottom:6px}
+.chip{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:transform .12s}
+.card:hover{transform:translateY(-2px)}
+.emoji{font-size:42px}.card h3{margin:6px 0 2px;font-size:16px}.muted{color:var(--muted);font-size:13px}
+.price{font-size:22px;font-weight:700;margin-top:8px}.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good);font-weight:600}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.back{background:none;border:0;color:var(--accent);cursor:pointer;font-size:14px;padding:0 0 10px}
+.dh{display:flex;gap:14px;align-items:center;margin-bottom:12px}.dh .emoji{font-size:56px}.dh h2{margin:0;font-size:20px}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:600}
+tr.best td{background:color-mix(in srgb,var(--good) 8%,transparent)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.buy{color:var(--accent);font-weight:600;text-decoration:none}
+h4{margin:22px 0 8px}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:6px}
+.alert{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alert input{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:150px;font-size:15px}
+.msg{font-size:13px;color:var(--good);margin-top:8px;min-height:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+select#lg{padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:14px;margin-right:6px}
+.chip.sel{border-color:var(--accent);color:var(--accent)}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.hit{color:var(--good);font-weight:700}
+footer{margin-top:30px;font-size:12px;color:var(--muted)}
+
+/* PriceNova visual refresh */
+:root{--accent:#635bff;--accent-2:#13b8a6;--bg:#f4f6fc;--card:#ffffff;--text:#171a2b;--muted:#69718a;--line:#e6e9f2;--good:#07865e;--shadow:0 14px 40px rgba(35,42,85,.08)}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#131b2d;--text:#f3f5ff;--muted:#a5aec5;--line:#26324a;--shadow:0 18px 45px rgba(0,0,0,.22)}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(99,91,255,.13),transparent 34rem),radial-gradient(ellipse at 92% 12%,rgba(19,184,166,.10),transparent 30rem),var(--bg);letter-spacing:.005em}
+.wrap{max-width:1160px;padding:22px 22px 72px}
+header{position:sticky;top:0;z-index:10;margin:0 -22px 26px;padding:14px 22px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.logo{display:flex;align-items:center;gap:9px;font-size:24px;letter-spacing:-.8px}.logo:before{content:"↗";display:grid;place-items:center;width:34px;height:34px;border-radius:11px;color:white;background:linear-gradient(135deg,#635bff,#13b8a6);box-shadow:0 6px 16px rgba(99,91,255,.25);font-size:20px}.logo span{color:var(--accent)}
+nav{display:flex;align-items:center;gap:8px}nav button{padding:9px 16px;font-weight:650;transition:.2s ease}nav button:hover{border-color:var(--accent);transform:translateY(-1px)}nav button.on{box-shadow:0 7px 18px rgba(99,91,255,.22)}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:34px clamp(20px,5vw,54px);margin:12px 0 22px;border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));border-radius:26px;background:linear-gradient(118deg,color-mix(in srgb,var(--accent) 11%,var(--card)),var(--card) 58%,color-mix(in srgb,var(--accent-2) 9%,var(--card)));box-shadow:var(--shadow)}
+.hero:after{content:"₹";position:absolute;z-index:-1;right:5%;top:-55px;font-size:clamp(150px,25vw,280px);font-weight:900;line-height:1;color:color-mix(in srgb,var(--accent) 7%,transparent);transform:rotate(-12deg)}
+.hero h1{max-width:720px;font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-1.7px;margin:0 0 12px;font-weight:850}.hero p{max-width:650px;font-size:15px;line-height:1.7;margin:0 0 22px;color:var(--muted)}
+.search{max-width:760px;gap:10px}.search input{min-height:54px;border-radius:15px;padding:14px 18px;background:var(--card);box-shadow:0 5px 16px rgba(30,40,80,.04);outline:none;transition:.2s}.search input:focus,.alert input:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 13%,transparent)}
+.btn{min-height:46px;border-radius:14px;background:linear-gradient(135deg,#635bff,#5147df);box-shadow:0 7px 18px rgba(99,91,255,.2);transition:transform .18s,box-shadow .18s,filter .18s}.btn:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(99,91,255,.25);filter:brightness(1.04)}.btn:active{transform:translateY(0)}.btn.sec{box-shadow:none}
+.chips{gap:9px;margin:18px 0 20px;padding:2px 2px 10px}.chip{padding:8px 15px;border-radius:999px;font-weight:650;background:color-mix(in srgb,var(--card) 88%,transparent);transition:.18s}.chip:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}.chip.sel{background:color-mix(in srgb,var(--accent) 10%,var(--card));border-color:var(--accent);color:var(--accent)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:17px}.card{position:relative;overflow:hidden;min-height:218px;padding:20px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(155deg,var(--card),color-mix(in srgb,var(--card) 94%,var(--accent)));box-shadow:0 5px 18px rgba(35,42,85,.035);transition:transform .2s,border-color .2s,box-shadow .2s}.card:after{content:"";position:absolute;right:-38px;top:-44px;width:116px;height:116px;border-radius:50%;background:color-mix(in srgb,var(--accent) 7%,transparent);pointer-events:none}.card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 42%,var(--line));box-shadow:0 16px 32px rgba(35,42,85,.11)}.emoji{display:grid;place-items:center;width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 11%,var(--card)),color-mix(in srgb,var(--accent-2) 10%,var(--card)));font-size:34px;margin-bottom:13px}.card h3{font-size:15px;line-height:1.4;min-height:42px;margin:0 0 4px;letter-spacing:-.15px}.muted{font-size:12px}.price{font-size:25px;letter-spacing:-.7px;margin:10px 0 9px}.tag{padding:5px 10px;font-size:11px;letter-spacing:.01em;background:color-mix(in srgb,var(--good) 11%,transparent)}
+.detail{border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:var(--shadow)}.dh{align-items:flex-start;padding-bottom:18px;border-bottom:1px solid var(--line)}.dh .emoji{flex:none;margin:0}.dh h2{font-size:clamp(19px,3vw,25px);letter-spacing:-.5px}.back{font-weight:700;padding:10px 0 16px}.tbl{border:1px solid var(--line);border-radius:15px}table{min-width:560px}th,td{padding:14px 12px}th{background:color-mix(in srgb,var(--bg) 75%,var(--card))}tr.best td{background:color-mix(in srgb,var(--good) 9%,var(--card))}.chart{margin-top:8px;background:color-mix(in srgb,var(--bg) 50%,var(--card));border-radius:14px;padding:10px}.legend{gap:16px}.alert{margin-top:12px}.alert input{min-height:44px;border-radius:12px;background:var(--bg);outline:none}.msg{padding-top:5px}
+.row{padding:16px 4px}.empty{padding:54px 16px;border:1px dashed var(--line);border-radius:18px;background:color-mix(in srgb,var(--card) 65%,transparent)}footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--line);line-height:1.7}
+button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px}
+@media(max-width:640px){.wrap{padding:12px 13px 48px}header{margin:0 -13px 16px;padding:12px 13px;align-items:flex-start;flex-wrap:wrap}.logo{font-size:21px}nav{width:100%;justify-content:space-between}nav button{padding:8px 12px;font-size:13px}.hero{padding:25px 19px;border-radius:21px}.hero h1{letter-spacing:-1px}.search{flex-direction:column}.search .btn{min-height:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:14px;min-height:205px;border-radius:17px}.emoji{width:52px;height:52px;font-size:29px;border-radius:15px}.card h3{font-size:13px;min-height:54px}.price{font-size:21px}.tag{font-size:10px;padding:4px 7px}.detail{padding:15px}.dh{gap:10px}.dh .emoji{width:50px;height:50px}.alert input{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* PriceNova Light Mode default */
+:root{color-scheme:light;--bg:#f5f7ff;--card:#ffffff;--text:#17213b;--muted:#64748b;--line:#dbe3f2;--accent:#7048e8;--good:#07966b;--warn:#b7791f;--c1:#f59e0b;--c2:#2874f0;--c3:#0f9d70;--c4:#e11d48;--shadow:0 14px 38px rgba(49,57,105,.09)}
+/* PriceNova Aurora theme */
+:root{--bg:#080d1b;--card:#111a2d;--text:#f3f6ff;--muted:#a4b2ca;--line:#263550;--accent:#8b5cf6;--good:#35d6a0;--warn:#f6b94a;--c1:#ffad42;--c2:#48a4ff;--c3:#35d6a0;--c4:#ff6685;color-scheme:dark}
+:root[data-theme="light"]{--bg:#eef2ff;--card:#ffffff;--text:#17213b;--muted:#64748b;--line:#dbe3f2;--accent:#7048e8;--good:#07966b;--warn:#b7791f;--c1:#f59e0b;--c2:#2874f0;--c3:#0f9d70;--c4:#e11d48;color-scheme:light}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(139,92,246,.20),transparent 34%),radial-gradient(ellipse at 92% 12%,rgba(34,211,238,.12),transparent 30%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;padding-top:28px}
+header{padding:14px 18px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 12px 34px rgba(0,0,0,.14);backdrop-filter:blur(14px)}
+.logo{font-size:25px;letter-spacing:-.8px}.logo span{background:linear-gradient(100deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav button{transition:.18s ease}nav button:hover,.chip:hover{border-color:var(--accent);transform:translateY(-1px)}
+.hero{padding:30px 26px 24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(125deg,rgba(139,92,246,.17),rgba(34,211,238,.07) 60%,transparent),var(--card);box-shadow:0 18px 50px rgba(0,0,0,.16);margin-bottom:18px}
+.hero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.4px;line-height:1.12}.hero p{font-size:15px}
+.search input{border-radius:15px;background:var(--bg);border-color:var(--line);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}.search input:focus,.alert input:focus{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:1px}
+.btn{background:linear-gradient(110deg,#8054ee,#5478f4 58%,#21b9c8);box-shadow:0 8px 20px rgba(105,87,235,.25);transition:transform .18s,filter .18s}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.chip{border-radius:12px;background:var(--card);transition:.18s ease}.chip.sel{background:color-mix(in srgb,var(--accent) 16%,var(--card));font-weight:700}
+.grid{gap:18px}.card,.detail{border-radius:20px;background:linear-gradient(155deg,color-mix(in srgb,var(--card) 96%,white 4%),var(--card));box-shadow:0 10px 28px rgba(0,0,0,.13);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.card{padding:19px}.card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 65%,var(--line));box-shadow:0 18px 36px rgba(0,0,0,.22)}.emoji{filter:drop-shadow(0 5px 8px rgba(0,0,0,.16))}
+.tag{background:color-mix(in srgb,var(--good) 16%,transparent)}
+.detail{padding:22px}.tbl{border:1px solid var(--line);border-radius:14px}table{overflow:hidden}th{background:color-mix(in srgb,var(--accent) 9%,var(--card))}th,td{padding:13px 12px}tr.best td{background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.alert input,select#lg{background:var(--card);border-color:var(--line);color:var(--text)}
+.row{border-color:var(--line)}footer{color:var(--muted)}
+@media(max-width:600px){.wrap{padding:12px 12px 42px}header{padding:12px;border-radius:16px}.hero{padding:23px 17px;border-radius:19px}.search{flex-wrap:wrap}.search .btn{min-height:46px}.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:13px;border-radius:16px}.emoji{font-size:34px}.price{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+</style>
+
+<style id="pricenova-soft-lavender-theme">
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#faf8ff; --card:#ffffff; --text:#29243a; --muted:#766f89;
+  --line:#ebe5f5; --accent:#927bc8; --accent-2:#c9b8ef;
+  --good:#23876b; --warn:#b77936;
+  --shadow:0 12px 32px rgba(103,82,145,.09);
+}
+:root[data-theme="light"] body{background:var(--bg);color:var(--text)}
+:root[data-theme="light"] .logo:before{background:linear-gradient(135deg,#a994dc,#c7b8eb);box-shadow:0 6px 16px rgba(146,123,200,.22)}
+:root[data-theme="light"] .hero{background:linear-gradient(120deg,#f1ebfc 0%,#fff 58%,#f7f1ff 100%);border-color:#e8def7}
+:root[data-theme="light"] .btn, :root[data-theme="light"] nav button.on{background:#927bc8;border-color:#927bc8;color:#fff}
+:root[data-theme="light"] .chip.sel{background:#f0eafb;border-color:#cdbde9;color:#7058a8}
+:root[data-theme="light"] .card, :root[data-theme="light"] .detail{border-color:#eee8f7;box-shadow:0 9px 25px rgba(103,82,145,.07)}
+:root[data-theme="light"] .card:hover{border-color:#cbbce8;box-shadow:0 16px 32px rgba(103,82,145,.13)}
+:root[data-theme="light"] .emoji{background:linear-gradient(145deg,#f1ebfb,#faf7ff)}
+:root[data-theme="light"] th{background:#f2edfa}
+:root[data-theme="light"] .search input:focus,:root[data-theme="light"] .alert input:focus{border-color:#b8a5df;box-shadow:0 0 0 4px rgba(184,165,223,.2)}
+</style>
+
+<style id="pricenova-soft-purple-buttons">
+/* Soft purple controls for the light lavender theme */
+:root[data-theme="light"] .btn{
+  background:linear-gradient(135deg,#b7a1e6 0%,#a58bd9 100%);
+  color:#fff; border:1px solid #a58bd9;
+  box-shadow:0 5px 13px rgba(151,126,199,.17);
+}
+:root[data-theme="light"] .btn:hover{
+  background:linear-gradient(135deg,#aa93dc 0%,#967bcf 100%);
+  box-shadow:0 8px 17px rgba(151,126,199,.23);
+  filter:none;
+}
+:root[data-theme="light"] .btn.sec{
+  background:#f4effb; color:#705b9b; border:1px solid #e5daf4;
+  box-shadow:none;
+}
+:root[data-theme="light"] .btn.sec:hover{background:#ece3f8;border-color:#d7c8ed}
+:root[data-theme="light"] nav button{background:#fff;color:#76658f;border:1px solid #e9e1f3}
+:root[data-theme="light"] nav button.on{background:#a994dc;color:#fff;border-color:#a994dc}
+:root[data-theme="light"] .chip{background:#fff;border-color:#e9e1f3;color:#655a79}
+:root[data-theme="light"] .chip:hover,:root[data-theme="light"] .chip.sel{background:#f1ebfa;border-color:#cdbde9;color:#7058a8}
+:root[data-theme="light"] .back{color:#8b73bf}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo" aria-label="PriceNova">Price<span>Nova</span></div>
+  <nav><select id="lg" aria-label="Language"></select> <button id="nHome" class="on">Compare</button> <button id="nWatch">Alerts (<span id="wc">0</span>)</button></nav>
+</header>
+<div id="app"></div>
+<footer>Expanded catalogue: 57,105,000 generated sample combinations across electronics, PC parts, home appliances, kitchen, sports, gaming, travel, pets, automotive and more. These are illustrative samples, not verified live products or merchant prices.</footer>
+</div>
+<script>
+const STORES=[{n:"Amazon",c:"var(--c1)"},{n:"Flipkart",c:"var(--c2)"},{n:"Croma",c:"var(--c3)"},{n:"Reliance Digital",c:"var(--c4)"}];
+const PRODUCTS=[
+{id:1,e:"📱",name:"Samsung Galaxy S24 FE 8/128GB",cat:"Phones",base:49999,off:[0,-1200,1500,800]},
+{id:2,e:"🎧",name:"Sony WH-1000XM5 Headphones",cat:"Audio",base:26990,off:[0,-900,1800,1200]},
+{id:3,e:"💻",name:"Apple MacBook Air M3 13″",cat:"Laptops",base:99900,off:[800,0,2500,1500]},
+{id:4,e:"⌚",name:"Noise ColorFit Pro 5 Smartwatch",cat:"Wearables",base:3999,off:[0,-300,400,500]},
+{id:5,e:"📺",name:"LG 43″ 4K Smart LED TV",cat:"TVs",base:28990,off:[-500,0,1200,900]},
+{id:6,e:"📷",name:"Canon EOS R50 Mirrorless Camera",cat:"Cameras",base:61990,off:[0,1000,2200,-600]},
+{id:7,e:"🔊",name:"boAt Stone 1200 Bluetooth Speaker",cat:"Audio",base:3499,off:[-100,0,300,400]},
+{id:8,e:"🎮",name:"Sony PlayStation 5 Slim",cat:"Gaming",base:49990,off:[0,500,1000,-400]},
+{id:9,e:"🏏",name:"SG Kashmir Willow Cricket Bat",cat:"Sports",base:2799,off:[0,-150,300,250]},
+{id:10,e:"⚽",name:"Nivia Football Size 5",cat:"Sports",base:699,off:[-20,0,60,90]},
+{id:11,e:"🏸",name:"Yonex Astrox Badminton Racquet",cat:"Sports",base:4299,off:[0,-200,350,400]},
+{id:12,e:"🧘",name:"Boldfit Yoga Mat 6mm",cat:"Sports",base:549,off:[0,-30,70,60]},
+{id:13,e:"🏋️",name:"Adjustable Dumbbell Set 20kg",cat:"Sports",base:2499,off:[100,0,300,200]},
+{id:14,e:"🚲",name:"Hero Sprint 26T Cycle",cat:"Sports",base:7499,off:[0,-300,500,400]},
+{id:15,e:"🏃",name:"Puma Softride Running Shoes",cat:"Sports",base:2999,off:[0,-200,0,350]},
+{id:16,e:"👟",name:"Nike Revolution 7 Sneakers",cat:"Fashion",base:3695,off:[0,-250,150,300]},
+{id:17,e:"👖",name:"Levi’s 511 Slim Fit Jeans",cat:"Fashion",base:2399,off:[-100,0,200,300]},
+{id:18,e:"🎒",name:"Wildcraft 35L Backpack",cat:"Fashion",base:1899,off:[0,-100,200,150]},
+{id:19,e:"🕶️",name:"Ray-Ban Wayfarer Sunglasses",cat:"Fashion",base:7490,off:[0,200,-300,500]},
+{id:20,e:"🍟",name:"Philips 4.1L Air Fryer",cat:"Home",base:6995,off:[0,-400,600,300]},
+{id:21,e:"🧹",name:"Dyson V8 Cordless Vacuum",cat:"Home",base:34900,off:[500,0,1200,-800]},
+{id:22,e:"🛏️",name:"Wakefit Orthopedic Mattress Queen",cat:"Home",base:12999,off:[0,-500,900,1100]},
+{id:23,e:"❄️",name:"LG 1.5 Ton 5 Star Split AC",cat:"Appliances",base:42990,off:[0,-800,1500,1000]},
+{id:24,e:"🧺",name:"Samsung 7kg Front Load Washer",cat:"Appliances",base:27990,off:[0,-500,900,600]},
+{id:25,e:"🍳",name:"Prestige Non-stick Cookware Set",cat:"Kitchen",base:1799,off:[0,-100,150,200]},
+{id:26,e:"💄",name:"Maybelline Fit Me Foundation",cat:"Beauty",base:549,off:[0,-30,40,60]},
+{id:27,e:"🧴",name:"Philips Beard Trimmer BT3211",cat:"Beauty",base:1399,off:[0,-80,120,100]},
+{id:28,e:"📚",name:"Atomic Habits by James Clear",cat:"Books",base:499,off:[0,-40,60,0]},
+{id:29,e:"🧱",name:"LEGO Classic Creative Bricks",cat:"Toys",base:2999,off:[0,-150,250,200]},
+{id:30,e:"🖊️",name:"Parker Vector Roller Ball Pen",cat:"Stationery",base:349,off:[0,-20,40,50]},
+{id:31,e:"🐕",name:"Pedigree Adult Dog Food 10kg",cat:"Pets",base:2599,off:[-100,0,200,250]},
+{id:32,e:"🚗",name:"Bosch Car Vacuum Cleaner",cat:"Automotive",base:1999,off:[0,-100,200,150]},
+{id:33,e:"🏏",name:"MRF Genius Grand Edition Cricket Bat",cat:"Sports",base:8999,off:[0,-400,600,500]},
+{id:34,e:"🏀",name:"Spalding Basketball Size 7",cat:"Sports",base:1299,off:[0,-60,100,120]},
+{id:35,e:"🎾",name:"Wilson Tennis Racquet Clash",cat:"Sports",base:9499,off:[0,-300,500,400]},
+{id:36,e:"🏊",name:"Speedo Swimming Goggles",cat:"Sports",base:899,off:[0,-50,80,100]},
+{id:37,e:"🥊",name:"Boldfit Boxing Gloves 12oz",cat:"Sports",base:999,off:[0,-60,90,80]},
+{id:38,e:"🏃",name:"Cosco Skipping Rope",cat:"Sports",base:249,off:[0,-15,30,25]},
+{id:39,e:"🏕️",name:"Quechua 2-Person Camping Tent",cat:"Sports",base:3999,off:[100,0,300,-200]},
+{id:40,e:"🧢",name:"Decathlon Kalenji Running Cap",cat:"Sports",base:399,off:[0,-20,40,40]},
+{id:41,e:"🛹",name:"Jaspo Skateboard 31″",cat:"Sports",base:1799,off:[0,-100,150,200]},
+{id:42,e:"🏑",name:"Cosco Table Tennis Bat Set",cat:"Sports",base:799,off:[0,-40,70,60]},
+{id:43,e:"🏃‍♂️",name:"Powermax Motorised Treadmill",cat:"Sports",base:24999,off:[0,-800,1500,1200]},
+{id:44,e:"📱",name:"Apple iPhone 16 128GB",cat:"Phones",base:79900,off:[0,-1500,1000,500]},
+{id:45,e:"📱",name:"OnePlus Nord CE4 8/256GB",cat:"Phones",base:24999,off:[0,-500,800,600]},
+{id:46,e:"📱",name:"Redmi Note 13 Pro 5G",cat:"Phones",base:23999,off:[0,-400,700,500]},
+{id:47,e:"🎧",name:"boAt Airdopes 141 Earbuds",cat:"Audio",base:1299,off:[0,-100,200,150]},
+{id:48,e:"🎧",name:"Apple AirPods Pro 2",cat:"Audio",base:24900,off:[0,-700,500,300]},
+{id:49,e:"💻",name:"HP Pavilion 15 Core i5 Laptop",cat:"Laptops",base:62990,off:[0,-1500,2000,1800]},
+{id:50,e:"🖱️",name:"Logitech MX Master 3S Mouse",cat:"Laptops",base:8995,off:[0,-300,500,400]},
+{id:51,e:"💾",name:"Samsung T7 1TB Portable SSD",cat:"Laptops",base:8499,off:[0,-300,400,500]},
+{id:52,e:"⌚",name:"Apple Watch SE 2nd Gen",cat:"Wearables",base:29900,off:[0,-800,600,400]},
+{id:53,e:"📺",name:"Samsung 55″ Crystal 4K TV",cat:"TVs",base:44990,off:[0,-1000,1800,1400]},
+{id:54,e:"🎮",name:"Xbox Wireless Controller",cat:"Gaming",base:5390,off:[0,-200,300,250]},
+{id:55,e:"👕",name:"Allen Solly Men’s Formal Shirt",cat:"Fashion",base:1299,off:[0,-100,150,200]},
+{id:56,e:"👗",name:"W Women’s Printed Kurta",cat:"Fashion",base:999,off:[0,-80,100,150]},
+{id:57,e:"🧥",name:"Puma Men’s Hooded Sweatshirt",cat:"Fashion",base:1799,off:[0,-120,150,200]},
+{id:58,e:"👜",name:"Caprese Women’s Tote Bag",cat:"Fashion",base:2499,off:[0,-150,250,300]},
+{id:59,e:"⌚",name:"Fossil Gen 6 Analog Watch",cat:"Fashion",base:8995,off:[0,-400,500,600]},
+{id:60,e:"👞",name:"Bata Men’s Leather Formal Shoes",cat:"Fashion",base:2299,off:[0,-100,200,250]},
+{id:61,e:"🍚",name:"Prestige 5L Electric Rice Cooker",cat:"Kitchen",base:2199,off:[0,-100,200,150]},
+{id:62,e:"🥤",name:"Philips 750W Mixer Grinder",cat:"Kitchen",base:3799,off:[0,-200,300,250]},
+{id:63,e:"☕",name:"Nescafé Dolce Gusto Coffee Machine",cat:"Kitchen",base:6999,off:[0,-300,400,500]},
+{id:64,e:"🍳",name:"Pigeon Induction Cooktop",cat:"Kitchen",base:1999,off:[0,-100,200,150]},
+{id:65,e:"🧊",name:"Samsung 253L Double Door Fridge",cat:"Appliances",base:27990,off:[0,-700,1200,900]},
+{id:66,e:"💨",name:"Havells 1200mm Ceiling Fan",cat:"Appliances",base:2899,off:[0,-150,250,200]},
+{id:67,e:"🔥",name:"Bajaj 15L Storage Water Heater",cat:"Appliances",base:6499,off:[0,-300,500,400]},
+{id:68,e:"🛋️",name:"Nilkamal 3-Seater Fabric Sofa",cat:"Home",base:18999,off:[0,-800,1200,1000]},
+{id:69,e:"💡",name:"Philips Smart WiFi LED Bulb",cat:"Home",base:599,off:[0,-40,60,80]},
+{id:70,e:"🧴",name:"Dove Intense Repair Shampoo 650ml",cat:"Beauty",base:499,off:[0,-30,50,40]},
+{id:71,e:"🌸",name:"Davidoff Cool Water EDT 125ml",cat:"Beauty",base:3499,off:[0,-200,300,350]},
+{id:72,e:"💇",name:"Dyson Airwrap Hair Styler",cat:"Beauty",base:45900,off:[0,-1000,1500,1200]},
+{id:73,e:"📚",name:"The Psychology of Money",cat:"Books",base:349,off:[0,-30,50,40]},
+{id:74,e:"📖",name:"Rich Dad Poor Dad",cat:"Books",base:299,off:[0,-25,40,30]},
+{id:75,e:"📕",name:"NCERT Class 10 Science Set",cat:"Books",base:450,off:[0,-30,50,40]},
+{id:76,e:"🧸",name:"Funskool Giant Teddy Bear 3ft",cat:"Toys",base:1299,off:[0,-100,150,200]},
+{id:77,e:"🏎️",name:"Hot Wheels 20-Car Gift Pack",cat:"Toys",base:1799,off:[0,-100,200,150]},
+{id:78,e:"🧩",name:"Ravensburger 1000pc Jigsaw Puzzle",cat:"Toys",base:1499,off:[0,-100,150,200]},
+{id:79,e:"📓",name:"Classmate Notebook Pack of 12",cat:"Stationery",base:599,off:[0,-40,60,50]},
+{id:80,e:"✏️",name:"Faber-Castell Colour Pencils 48",cat:"Stationery",base:449,off:[0,-30,50,40]},
+{id:81,e:"🐈",name:"Whiskas Adult Cat Food 7kg",cat:"Pets",base:2199,off:[-100,0,200,250]},
+{id:82,e:"🛞",name:"MRF ZVTV 165/80 R14 Tyre",cat:"Automotive",base:3999,off:[0,-200,300,350]},
+{id:83,e:"🪖",name:"Steelbird SBA-1 Full Face Helmet",cat:"Automotive",base:1599,off:[0,-100,150,200]},
+{id:84,e:"📷",name:"GoPro HERO12 Black",cat:"Cameras",base:36990,off:[0,-1000,1200,800]},
+{id:85,e:"🐕",name:"Royal Canin Maxi Adult Dog Food 15kg",cat:"Pets",base:8999,off:[0,-300,500,600]},
+{id:86,e:"🐶",name:"Drools Puppy Dog Food 3kg",cat:"Pets",base:899,off:[0,-40,80,100]},
+{id:87,e:"🦴",name:"Pedigree Dentastix Dog Treats",cat:"Pets",base:349,off:[0,-20,40,50]},
+{id:88,e:"🐈",name:"Royal Canin Indoor Cat Food 2kg",cat:"Pets",base:2299,off:[0,-100,200,250]},
+{id:89,e:"🐱",name:"Me-O Cat Food Tuna 1.2kg",cat:"Pets",base:449,off:[0,-25,50,60]},
+{id:90,e:"🧺",name:"Pet Cat Litter Tray with Scoop",cat:"Pets",base:599,off:[0,-40,70,60]},
+{id:91,e:"🏖️",name:"Pet Me Clumping Cat Litter 10kg",cat:"Pets",base:799,off:[0,-50,90,80]},
+{id:92,e:"🛏️",name:"Pet Bed for Dogs Large",cat:"Pets",base:1499,off:[0,-100,150,200]},
+{id:93,e:"🦮",name:"Dog Leash and Harness Set",cat:"Pets",base:699,off:[0,-40,80,90]},
+{id:94,e:"🎾",name:"Kong Classic Dog Chew Toy",cat:"Pets",base:799,off:[0,-50,100,90]},
+{id:95,e:"🧸",name:"Rubber Squeaky Dog Toy Set",cat:"Pets",base:399,off:[0,-25,50,45]},
+{id:96,e:"🐾",name:"Cat Scratching Post with Toys",cat:"Pets",base:1199,off:[0,-80,120,150]},
+{id:97,e:"🥣",name:"Stainless Steel Pet Feeding Bowl",cat:"Pets",base:349,off:[0,-20,40,50]},
+{id:98,e:"⛲",name:"Automatic Pet Water Fountain 2L",cat:"Pets",base:1999,off:[0,-150,250,200]},
+{id:99,e:"🧴",name:"Himalaya Erina-EP Dog Shampoo",cat:"Pets",base:299,off:[0,-15,30,35]},
+{id:100,e:"🪮",name:"Pet Grooming Brush and Comb Kit",cat:"Pets",base:499,off:[0,-30,60,50]},
+{id:101,e:"🛡️",name:"Frontline Plus Flea and Tick Drops",cat:"Pets",base:699,off:[0,-40,70,90]},
+{id:102,e:"🐕‍🦺",name:"Pet Travel Carrier Bag",cat:"Pets",base:1899,off:[0,-100,200,250]},
+{id:103,e:"🐟",name:"Aquarium Fish Tank 2ft with Filter",cat:"Pets",base:2799,off:[0,-200,300,350]},
+{id:104,e:"🐠",name:"Taiyo Tropical Fish Food 100g",cat:"Pets",base:199,off:[0,-10,25,30]},
+{id:105,e:"🦜",name:"Bird Cage Medium with Accessories",cat:"Pets",base:1699,off:[0,-100,200,250]},
+{id:106,e:"🌾",name:"Versele-Laga Parakeet Seed Mix 1kg",cat:"Pets",base:449,off:[0,-30,50,60]},
+{id:107,e:"🐹",name:"Hamster Cage with Wheel and Bottle",cat:"Pets",base:1299,off:[0,-80,150,180]},
+{id:108,e:"🍼",name:"Pampers Active Baby Diapers L 64",cat:"Baby",base:1099,off:[0,-60,100,90]},
+{id:109,e:"👶",name:"LuvLap Galaxy Baby Stroller",cat:"Baby",base:4999,off:[0,-300,500,400]},
+{id:110,e:"🥛",name:"Cerelac Wheat Apple Baby Cereal 300g",cat:"Baby",base:249,off:[0,-10,20,25]},
+{id:111,e:"🚗",name:"Chicco Baby Car Seat",cat:"Baby",base:7999,off:[0,-400,600,500]},
+{id:112,e:"💊",name:"Dr Trust Digital Blood Pressure Monitor",cat:"Health",base:1899,off:[0,-100,200,150]},
+{id:113,e:"🌡️",name:"Omron Digital Thermometer",cat:"Health",base:349,off:[0,-20,40,30]},
+{id:114,e:"💪",name:"MuscleBlaze Whey Protein 2kg",cat:"Health",base:3999,off:[0,-250,300,350]},
+{id:115,e:"🩺",name:"Accu-Chek Active Glucometer",cat:"Health",base:1099,off:[0,-60,100,90]},
+{id:116,e:"💊",name:"HealthKart Multivitamin 60 Tablets",cat:"Health",base:699,off:[0,-40,60,70]},
+{id:117,e:"🔧",name:"Bosch 500W Impact Drill Machine",cat:"Tools",base:2799,off:[0,-150,250,200]},
+{id:118,e:"🧰",name:"Stanley 65-Piece Tool Kit",cat:"Tools",base:2499,off:[0,-150,200,250]},
+{id:119,e:"🔦",name:"Eveready Rechargeable LED Torch",cat:"Tools",base:399,off:[0,-25,50,40]},
+{id:120,e:"🪜",name:"Aluminium Foldable Ladder 6ft",cat:"Tools",base:3999,off:[0,-250,400,350]},
+{id:121,e:"🪑",name:"Green Soul Ergonomic Office Chair",cat:"Furniture",base:11999,off:[0,-700,1000,900]},
+{id:122,e:"📚",name:"Wakefit 5-Shelf Bookcase",cat:"Furniture",base:5499,off:[0,-300,500,400]},
+{id:123,e:"🛏️",name:"Godrej Interio 3-Door Wardrobe",cat:"Furniture",base:16999,off:[0,-800,1200,1000]},
+{id:124,e:"💻",name:"Foldable Laptop Table",cat:"Furniture",base:899,off:[0,-50,100,80]},
+{id:125,e:"🧢",name:"Puma Baseball Cap",cat:"Fashion",base:799,off:[0,-50,80,100]},
+{id:126,e:"👛",name:"Hidesign Leather Wallet",cat:"Fashion",base:1499,off:[0,-100,150,200]},
+{id:127,e:"🧣",name:"Woolen Winter Muffler",cat:"Fashion",base:499,off:[0,-30,60,50]},
+{id:128,e:"🧳",name:"Safari 65cm Trolley Suitcase",cat:"Travel",base:3499,off:[0,-250,350,300]},
+{id:129,e:"🎒",name:"American Tourister 30L Laptop Backpack",cat:"Travel",base:1999,off:[0,-150,200,250]},
+{id:130,e:"🛌",name:"Neck Pillow with Eye Mask",cat:"Travel",base:449,off:[0,-30,50,60]},
+{id:131,e:"🔌",name:"Universal Travel Adapter",cat:"Travel",base:499,off:[0,-30,60,50]},
+{id:132,e:"🎸",name:"Yamaha F280 Acoustic Guitar",cat:"Music",base:9990,off:[0,-400,600,500]},
+{id:133,e:"🎹",name:"Casio CT-S300 Keyboard",cat:"Music",base:11995,off:[0,-500,700,600]},
+{id:134,e:"🎤",name:"Boya BY-M1 Lavalier Microphone",cat:"Music",base:899,off:[0,-50,100,80]},
+{id:135,e:"🥁",name:"Pearl Beginner Drum Practice Pad",cat:"Music",base:1499,off:[0,-100,150,200]},
+{id:136,e:"🌱",name:"Ugaoo Money Plant with Pot",cat:"Garden",base:299,off:[0,-15,40,30]},
+{id:137,e:"🚰",name:"Garden Water Hose Pipe 15m",cat:"Garden",base:699,off:[0,-40,80,70]},
+{id:138,e:"🪴",name:"Ceramic Planter Set of 3",cat:"Garden",base:799,off:[0,-50,100,90]},
+{id:139,e:"🍫",name:"Cadbury Celebrations Gift Pack",cat:"Snacks",base:349,off:[0,-20,30,40]},
+{id:140,e:"☕",name:"Tata Tea Gold 1kg",cat:"Snacks",base:599,off:[0,-30,40,50]},
+{id:141,e:"🍪",name:"Britannia Good Day Cookies Family Pack",cat:"Snacks",base:149,off:[0,-8,15,20]},
+{id:142,e:"🥜",name:"Happilo Premium Mixed Nuts 1kg",cat:"Snacks",base:899,off:[0,-50,70,80]},
+{id:143,e:"🖨️",name:"HP Smart Tank 580 Printer",cat:"Office",base:15499,off:[0,-600,900,800]},
+{id:144,e:"📄",name:"JK Copier A4 Paper 500 Sheets",cat:"Office",base:349,off:[0,-20,40,30]},
+{id:145,e:"🧮",name:"Casio FX-991EX Scientific Calculator",cat:"Office",base:1499,off:[0,-100,150,120]},
+{id:146,e:"📹",name:"Logitech C920 HD Webcam",cat:"Office",base:5495,off:[0,-300,400,350]},
+{id:147,e:"🪞",name:"Philips Hair Dryer 1200W",cat:"Beauty",base:899,off:[0,-50,90,80]},
+{id:148,e:"🧼",name:"Surf Excel Matic Detergent 4kg",cat:"Home",base:899,off:[0,-40,70,80]},
+{id:149,e:"🧹",name:"Scotch-Brite Mop with Bucket",cat:"Home",base:1299,off:[0,-80,120,150]},
+{id:150,e:"🎨",name:"Camlin Acrylic Paint Set 24 Colours",cat:"Toys",base:699,off:[0,-40,70,60]},
+{id:151,e:"🏸",name:"Yonex Astrox 99 Pro Badminton Racquet",cat:"Sports",base:17500,off:[0,-600,800,700]},
+{id:152,e:"🏸",name:"Yonex Astrox 88 D Pro Badminton Racquet",cat:"Sports",base:14500,off:[0,-500,700,600]},
+{id:153,e:"🏸",name:"Yonex Astrox 88 S Pro Badminton Racquet",cat:"Sports",base:14500,off:[0,-450,650,600]},
+{id:154,e:"🏸",name:"Yonex Astrox 100 ZZ Badminton Racquet",cat:"Sports",base:16000,off:[0,-500,800,650]},
+{id:155,e:"🏸",name:"Yonex Astrox 77 Pro Badminton Racquet",cat:"Sports",base:12500,off:[0,-400,600,500]},
+{id:156,e:"🏸",name:"Yonex Nanoflare 800 Badminton Racquet",cat:"Sports",base:14500,off:[0,-500,700,600]},
+{id:157,e:"🏸",name:"Yonex Nanoflare 700 Badminton Racquet",cat:"Sports",base:11500,off:[0,-400,600,500]},
+{id:158,e:"🏸",name:"Yonex Nanoflare 1000 Z Badminton Racquet",cat:"Sports",base:15500,off:[0,-500,800,650]},
+{id:159,e:"🏸",name:"Yonex Nanoflare 270 Speed Badminton Racquet",cat:"Sports",base:9500,off:[0,-300,500,400]},
+{id:160,e:"🏸",name:"Yonex Arcsaber 11 Pro Badminton Racquet",cat:"Sports",base:14500,off:[0,-500,700,600]},
+{id:161,e:"🏸",name:"Yonex Arcsaber 7 Pro Badminton Racquet",cat:"Sports",base:12000,off:[0,-400,600,500]},
+{id:162,e:"🏸",name:"Yonex Duora 10 Badminton Racquet",cat:"Sports",base:14000,off:[0,-500,700,600]},
+{id:163,e:"🏸",name:"Yonex Voltric Z-Force II Badminton Racquet",cat:"Sports",base:11500,off:[0,-400,600,500]},
+{id:164,e:"🏸",name:"Yonex Muscle Power 29 Badminton Racquet",cat:"Sports",base:2900,off:[0,-150,250,200]},
+{id:165,e:"🏸",name:"Yonex GR 303 Badminton Racquet",cat:"Sports",base:800,off:[0,-40,80,60]},
+{id:166,e:"🏸",name:"Yonex Nanoray Light 18i Badminton Racquet",cat:"Sports",base:3000,off:[0,-150,250,200]},
+{id:167,e:"🏸",name:"Yonex Nanoray 10F Badminton Racquet",cat:"Sports",base:3300,off:[0,-150,300,250]},
+{id:168,e:"🏸",name:"Yonex Nanoray 20 Badminton Racquet",cat:"Sports",base:2500,off:[0,-120,200,180]},
+{id:169,e:"🏸",name:"Yonex Nanoray Light 7000i Badminton Racquet",cat:"Sports",base:2800,off:[0,-140,230,190]},
+{id:170,e:"🏸",name:"Li-Ning Axforce 80 Badminton Racquet",cat:"Sports",base:12500,off:[0,-450,700,600]},
+{id:171,e:"🏸",name:"Li-Ning Axforce 90 Tiger Badminton Racquet",cat:"Sports",base:16500,off:[0,-600,900,700]},
+{id:172,e:"🏸",name:"Li-Ning Windstorm 72 Badminton Racquet",cat:"Sports",base:5500,off:[0,-250,400,350]},
+{id:173,e:"🏸",name:"Li-Ning Turbo Charging 75 Badminton Racquet",cat:"Sports",base:6500,off:[0,-300,450,400]},
+{id:174,e:"🏸",name:"Li-Ning Halbertec 8000 Badminton Racquet",cat:"Sports",base:13500,off:[0,-500,750,650]},
+{id:175,e:"🏸",name:"Victor Thruster K 9900 Badminton Racquet",cat:"Sports",base:13000,off:[0,-450,700,600]},
+{id:176,e:"🏸",name:"Victor Thruster Ryuga II Badminton Racquet",cat:"Sports",base:13500,off:[0,-500,700,600]},
+{id:177,e:"🏸",name:"Victor Auraspeed 90K Badminton Racquet",cat:"Sports",base:13500,off:[0,-500,750,650]},
+{id:178,e:"🏸",name:"Victor Jetspeed S 12 Badminton Racquet",cat:"Sports",base:8500,off:[0,-300,500,400]},
+{id:179,e:"🏸",name:"Victor Brave Sword 12 Badminton Racquet",cat:"Sports",base:6500,off:[0,-250,400,350]},
+{id:180,e:"🏸",name:"Apacs Finapi 232 Badminton Racquet",cat:"Sports",base:4500,off:[0,-200,350,300]},
+{id:181,e:"🏸",name:"Carlton Kinesis XT Pro Badminton Racquet",cat:"Sports",base:5500,off:[0,-250,400,350]},
+{id:182,e:"🏸",name:"Yonex Astrox 99 Play Badminton Racquet",cat:"Sports",base:12000,off:[0,-400,650,550]},
+{id:183,e:"🏸",name:"Yonex Astrox 99 Game Badminton Racquet",cat:"Sports",base:9000,off:[0,-300,500,450]},
+{id:184,e:"🏸",name:"Yonex Astrox 88 D Play Badminton Racquet",cat:"Sports",base:9500,off:[0,-350,500,450]},
+{id:185,e:"🏸",name:"Yonex Astrox 88 S Play Badminton Racquet",cat:"Sports",base:9500,off:[0,-350,500,450]},
+{id:186,e:"🏸",name:"Yonex Astrox 77 Play Badminton Racquet",cat:"Sports",base:8500,off:[0,-300,450,400]},
+{id:187,e:"🏸",name:"Babolat Satelite Gravity 74 Badminton Racquet",cat:"Sports",base:9500,off:[0,-350,550,450]},
+{id:188,e:"🏸",name:"Babolat Satelite Power Badminton Racquet",cat:"Sports",base:7500,off:[0,-300,450,400]},
+{id:189,e:"🏸",name:"Babolat X-Feel Origin Essential Badminton Racquet",cat:"Sports",base:4500,off:[0,-200,350,300]},
+{id:190,e:"🏸",name:"Cosco CBX-410 Badminton Racquet",cat:"Sports",base:1200,off:[0,-60,100,90]},
+{id:191,e:"🏸",name:"Yonex ZR 100 Light Badminton Racquet",cat:"Sports",base:1400,off:[0,-80,130,110]},
+{id:192,e:"🏸",name:"Yonex Carbonex 8000 Plus Badminton Racquet",cat:"Sports",base:1350,off:[0,-70,120,100]},
+{id:193,e:"🏸",name:"Yonex Muscle Power 2 Badminton Racquet",cat:"Sports",base:1150,off:[0,-60,100,90]},
+{id:194,e:"🏸",name:"Yonex B 4000 Badminton Racquet",cat:"Sports",base:650,off:[0,-30,60,50]}];
+const DAYS=30;
+function rng(s){return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+function hist(p,si){const r=rng(p.id*97+si*13+7);const cur=p.base+p.off[si];let v=cur*(1+(r()*.12+.03));const a=[];
+ for(let d=0;d<DAYS;d++){const t=(d)/(DAYS-1);v+=(cur-v)*(.08+.02*r())+(r()-.5)*cur*.03;if(r()<.08)v-=cur*.05;a.push(Math.round(v/10)*10)}
+ a[DAYS-1]=cur;return a}
+PRODUCTS.forEach(p=>p.h=STORES.map((s,i)=>hist(p,i)));
+const inr=n=>"₹"+n.toLocaleString("en-IN");
+let watch=[];try{watch=JSON.parse(localStorage.getItem("pt-watch")||"[]")}catch(e){}
+function save(){try{localStorage.setItem("pt-watch",JSON.stringify(watch))}catch(e){}}
+const $=s=>document.querySelector(s),app=$("#app");
+const best=p=>Math.min(...p.h.map(a=>a[DAYS-1]));
+let q="",cat="All";
+function setNav(w){$("#nHome").classList.toggle("on",w==="h");$("#nWatch").classList.toggle("on",w==="w");$("#nHome").textContent=t('compare');$("#nWatch").textContent=t('alerts')+' ('+watch.length+')'}
+function resolve(t){t=t.trim().toLowerCase();if(!t)return PRODUCTS;
+ if(/^https?:\/\//.test(t)){const w=t.replace(/[^a-z0-9]+/g," ").split(" ");return PRODUCTS.filter(p=>w.some(x=>x.length>3&&p.name.toLowerCase().includes(x)))}
+ return PRODUCTS.filter(p=>t.split(/\s+/).every(w=>(p.name+" "+p.cat).toLowerCase().includes(w)))}
+function home(){setNav("h");
+ const cats=["All",...new Set(PRODUCTS.map(p=>p.cat))];
+ const list=resolve(q).filter(p=>cat==="All"||p.cat===cat);
+ app.innerHTML=`<div class="hero"><h1>Find the lowest price, everywhere.</h1><p>Electronics, sports, fashion, home, pets, baby, health and more. Compare four stores and get alerted when the price drops.</p>
+ <div class="search"><input id="q" placeholder="Search “cricket bat”, “shoes” or paste a product link" value="${q.replace(/"/g,"&quot;")}"><button class="btn" id="go">Search</button></div></div>
+ <div class="chips">${cats.map(c=>`<button class="chip" data-c="${c}" ${c===cat?'style="border-color:var(--accent);color:var(--accent)"':""}>${c}</button>`).join("")}</div>
+ ${list.length?`<div class="grid">${list.map(p=>`<div class="card" data-id="${p.id}"><div class="emoji">${p.e}</div><h3>${p.name}</h3><div class="muted">${p.cat}</div><div class="price">${inr(best(p))}</div><span class="tag">Lowest on ${STORES[p.h.findIndex(a=>a[DAYS-1]===best(p))].n}</span></div>`).join("")}</div>`:`<div class="empty">No products found. Try “sony”, “cricket”, “shoes” or “cooker”.</div>`}`;
+ const run=()=>{q=$("#q").value;home();$("#q").focus()};
+ $("#go").onclick=run;$("#q").onkeydown=e=>{if(e.key==="Enter")run()};
+ app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.c;q=$("#q").value;home()});
+ app.querySelectorAll(".card").forEach(c=>c.onclick=()=>detail(+c.dataset.id))}
+function chart(p){const W=640,H=240,L=52,R=10,T=10,B=24;const all=p.h.flat();let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*.1||1;mn-=pad;mx+=pad;
+ const x=i=>L+i*(W-L-R)/(DAYS-1),y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ let g="";for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">₹${Math.round(v/100)/10}k</text>`}
+ g+=`<text x="${L}" y="${H-6}" font-size="11" fill="var(--muted)">30 days ago</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="11" fill="var(--muted)">Today</text>`;
+ p.h.forEach((a,si)=>{g+=`<polyline fill="none" stroke="${STORES[si].c}" stroke-width="2" points="${a.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`});
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price history">${g}</svg><div class="legend">${STORES.map(s=>`<span><span class="dot" style="background:${s.c}"></span>${s.n}</span>`).join("")}</div>`}
+function detail(id){setNav("h");const p=getP(id),b=best(p);
+ const rows=STORES.map((s,i)=>{const a=p.h[i],c=a[DAYS-1],lo=Math.min(...a),d=c-a[DAYS-8];return{s,c,lo,d,i}}).sort((a,b)=>a.c-b.c);
+ const w=watch.find(x=>x.id===id);
+ app.innerHTML=`<button class="back" id="bk">← ${t('back')}</button><div class="detail">
+ <div class="dh"><div class="emoji">${p.e}</div><div><h2>${L(p.name)}</h2><div class="muted">Best price ${inr(b)} · ${LC(p.cat)}</div></div></div>
+ <div class="tbl"><table><tr><th>Store</th><th>Price</th><th>30-day low</th><th>vs last week</th><th></th></tr>
+ ${rows.map((r,k)=>`<tr class="${k===0?"best":""}"><td><span class="dot" style="background:${r.s.c}"></span>${r.s.n}${k===0?' <span class="tag">Best</span>':""}</td><td><b>${inr(r.c)}</b></td><td>${inr(r.lo)}</td><td style="color:${r.d<=0?"var(--good)":"var(--warn)"}">${r.d===0?"–":(r.d<0?"▼ ":"▲ ")+inr(Math.abs(r.d))}</td><td><a class="buy" href="#" onclick="return false">${t('buy')} →</a></td></tr>`).join("")}</table></div>
+ <h4>${t('hist')}</h4>${chart(p)}
+ <h4>${t('alert')}</h4><div class="alert"><input id="tp" type="number" inputmode="numeric" placeholder="Target price ₹" value="${w?w.target:Math.round(b*.95/10)*10}"><button class="btn" style="padding:11px 18px" id="sa">${t('notify')}</button>${w?'<button class="btn sec" id="ra">Remove</button>':""}</div>
+ <div class="msg" id="mg">${w?"Alert active at "+inr(w.target):""}</div></div>`;
+ $("#bk").onclick=home;
+ $("#sa").onclick=()=>{const t=+$("#tp").value;if(!t||t<=0){$("#mg").textContent="Enter a valid price.";return}
+  watch=watch.filter(x=>x.id!==id);watch.push({id,target:t});save();detail(id);$("#mg").textContent="Alert saved. We’ll tell you when any store hits "+inr(t)+"."};
+ if($("#ra"))$("#ra").onclick=()=>{watch=watch.filter(x=>x.id!==id);save();detail(id)}}
+function alerts(){setNav("w");
+ app.innerHTML=`<div class="hero"><h1>Your price alerts</h1><p>In a real build these would trigger email, WhatsApp or push notifications.</p></div>
+ <div class="detail">${watch.length?watch.map(w=>{const p=getP(w.id),b=best(p),hit=b<=w.target;
+ return `<div class="row"><div><b>${p.e} ${L(p.name)}</b><div class="muted">Target ${inr(w.target)} · now ${inr(b)}</div></div><div>${hit?'<span class="hit">Target hit! 🎉</span>':'<span class="muted">Waiting</span>'} <button class="btn sec" data-id="${p.id}">View</button></div></div>`}).join(""):'<div class="empty">No alerts yet. Open a product and set a target price.</div>'}</div>`;
+ app.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>detail(+b.dataset.id))}
+const pre='Zor Vel Kra Nim Tav Lum Bix Qua Dro Fen Gal Hex Jov Kel Mar Orb Pyr Rin Sol Tek Uri Vox Wen Yar Zeb Ado Bri Cyl Dex Eon'.split(' '),suf=['ix','on','ara','ex','ico'];
+const BR=pre.flatMap(a=>suf.map(s=>a+s)),BRL=BR.map(s=>s.toLowerCase());
+const COL='Black White Blue Red Green Grey Silver Gold Pink Navy'.split(' '),MO='Lite Plus Pro Max Mini Ultra Air Neo Prime Classic'.split(' ');
+const COLL=COL.map(s=>s.toLowerCase()),MOL=MO.map(s=>s.toLowerCase());
+const TY='📱|Smartphone|Phones|18000~🔋|Power Bank|Phones|1500~🔌|Fast Charger|Phones|999~🎧|Wireless Earbuds|Audio|1999~🔊|Bluetooth Speaker|Audio|2499~🎧|Neckband Earphones|Audio|1299~💻|Laptop|Laptops|55000~🖱️|Wireless Mouse|Laptops|799~⌨️|Keyboard|Laptops|1499~💾|Pen Drive|Laptops|599~⌚|Smartwatch|Wearables|4999~📿|Fitness Band|Wearables|2499~📺|Smart TV|TVs|32000~📡|Soundbar|TVs|6999~📷|Action Camera|Cameras|12000~📸|Camera Tripod|Cameras|1299~🎮|Gaming Controller|Gaming|3499~🖥️|Gaming Headset|Gaming|2999~🏏|Cricket Bat|Sports|3200~⚽|Football|Sports|899~🏸|Badminton Racquet|Sports|2200~🏋️|Dumbbell Set|Sports|2999~🧘|Yoga Mat|Sports|699~🚲|Bicycle|Sports|9999~👟|Running Shoes|Sports|2999~🏀|Basketball|Sports|1199~🏊|Swim Goggles|Sports|799~🥊|Boxing Gloves|Sports|1299~👕|T-Shirt|Fashion|799~👖|Jeans|Fashion|1999~👗|Kurta|Fashion|1299~🧥|Jacket|Fashion|2999~👟|Sneakers|Fashion|2999~👜|Handbag|Fashion|1999~🕶️|Sunglasses|Fashion|1799~⌚|Analog Watch|Fashion|3499~🛏️|Bedsheet Set|Home|1499~💡|LED Lamp|Home|699~🪞|Wall Mirror|Home|1299~🧼|Detergent Pack|Home|599~❄️|Air Conditioner|Appliances|38000~🧺|Washing Machine|Appliances|24000~💨|Ceiling Fan|Appliances|2499~🔥|Water Heater|Appliances|5999~🍳|Cookware Set|Kitchen|2299~🥤|Mixer Grinder|Kitchen|3299~🍚|Rice Cooker|Kitchen|1999~☕|Coffee Maker|Kitchen|4999~🍱|Lunch Box|Kitchen|699~💄|Lipstick|Beauty|599~🧴|Face Wash|Beauty|349~💇|Hair Dryer|Beauty|1299~🌸|Perfume|Beauty|1999~📚|Novel|Books|399~📖|Self-Help Book|Books|349~📕|Exam Guide|Books|599~🧸|Soft Toy|Toys|799~🧩|Puzzle Set|Toys|999~🎲|Board Game|Toys|1299~🚗|RC Car|Toys|1999~📓|Notebook Set|Stationery|499~🖊️|Pen Pack|Stationery|299~🎨|Colour Set|Stationery|599~🐕|Dog Food|Pets|1999~🐈|Cat Food|Pets|1299~🛏️|Pet Bed|Pets|1499~🐠|Aquarium Kit|Pets|2499~🪖|Helmet|Automotive|1799~🚙|Car Cover|Automotive|999~🔧|Bike Accessory Kit|Automotive|1299~🍼|Baby Diapers|Baby|1099~👶|Baby Stroller|Baby|4999~💊|Vitamin Pack|Health|699~🌡️|Digital Thermometer|Health|399~💪|Protein Powder|Health|2999~🔧|Drill Machine|Tools|2999~🧰|Tool Kit|Tools|1999~🪑|Office Chair|Furniture|8999~📚|Bookshelf|Furniture|4999~🛋️|Sofa Set|Furniture|17999~🧳|Trolley Bag|Travel|3499~🎒|Backpack|Travel|1799~🎸|Guitar|Music|8999~🎹|Keyboard Piano|Music|9999~🌱|Planter Set|Garden|799~🚿|Garden Hose|Garden|699~🍫|Chocolate Box|Snacks|399~☕|Tea Pack|Snacks|499~🍪|Cookie Pack|Snacks|199~🥜|Dry Nuts Pack|Snacks|799~🖨️|Printer|Office|9999~📄|Paper Ream|Office|349~🧮|Calculator|Office|899~📱|Tablet|Phones|15000~📖|E-Reader|Laptops|8999~🖥|Monitor|Laptops|9999~📶|WiFi Router|Laptops|1999~🎥|Projector|TVs|12000~🚁|Drone|Cameras|25000~🔭|Camera Lens|Cameras|14000~🏠|Smart Plug|Home|899~🔔|Video Doorbell|Home|4999~🪟|Curtain Set|Home|1299~🧶|Carpet|Home|2499~🖼|Wall Art|Home|799~🕯|Scented Candle Set|Home|599~🗑|Dustbin|Home|499~🍞|Microwave Oven|Appliances|8999~💧|Water Purifier|Appliances|12000~👔|Iron Box|Appliances|1299~🌬|Air Purifier|Appliances|9999~🧊|Refrigerator|Appliances|26000~🍞|Toaster|Kitchen|1799~🥘|Pressure Cooker|Kitchen|1899~🍽|Dinner Set|Kitchen|2999~🔪|Knife Set|Kitchen|999~🍚|Basmati Rice 5kg|Grocery|699~🌾|Wheat Atta 10kg|Grocery|499~🛢|Cooking Oil 5L|Grocery|849~🧂|Spice Masala Pack|Grocery|299~☕|Instant Coffee|Grocery|399~🥣|Breakfast Cereal|Grocery|349~🧈|Ghee 1L|Grocery|649~🪥|Electric Toothbrush|Beauty|1499~🧴|Body Lotion|Beauty|349~🧼|Soap Pack|Beauty|249~🪒|Razor Kit|Beauty|799~☀|Sunscreen|Beauty|499~🩳|Shorts|Fashion|699~🧦|Socks Pack|Fashion|299~👙|Innerwear Pack|Fashion|599~🥿|Sandals|Fashion|899~👢|Boots|Fashion|2999~🧤|Winter Gloves|Fashion|399~👶|Kids Clothing Set|Baby|999~🎒|School Bag|Baby|1299~🏓|Table Tennis Set|Sports|999~🏏|Cricket Ball Pack|Sports|799~⛺|Camping Tent|Sports|3999~🛹|Skateboard|Sports|1799~🧗|Trekking Shoes|Sports|3499~🩺|BP Monitor|Health|1899~🦷|Dental Care Kit|Health|399~🩹|First Aid Kit|Health|599~🔌|Extension Board|Tools|699~💡|Smart LED Bulb Pack|Tools|599~🪛|Screwdriver Set|Tools|499~🪜|Ladder|Tools|3499~🛞|Car Tyre|Automotive|4999~🎙|Car Dash Cam|Automotive|3999~🧽|Car Wash Kit|Automotive|799~🥁|Drum Pad|Music|1499~🎤|Microphone|Music|1299~✂|Craft Kit|Toys|599~🎁|Gift Hamper|Snacks|1299~📌|Desk Organizer|Office|499~🖇|File Folder Set|Office|299~🪴|Indoor Plant Pot|Garden|499'.split('~').map(s=>{const a=s.split('|');return{e:a[0],n:a[1],cat:a[2],base:+a[3],nl:a[1].toLowerCase(),cl:a[2].toLowerCase()}});
+TY.push(...'🏏|Leather Cricket Ball|Sports|899~🏏|Cricket Batting Pads|Sports|1499~🧤|Cricket Batting Gloves|Sports|1199~🧢|Cricket Helmet|Sports|2499~🏸|Badminton Shuttlecock Pack|Sports|499~🏸|Badminton Net|Sports|999~🎾|Tennis Ball Pack|Sports|599~🎾|Tennis Net|Sports|1799~🏓|Table Tennis Table|Sports|14999~🏓|Table Tennis Paddle|Sports|899~🏐|Volleyball|Sports|999~🏉|Rugby Ball|Sports|1499~🥅|Football Goal Net|Sports|1299~🛼|Roller Skates|Sports|2499~🧗|Climbing Harness|Sports|2999~🥾|Hiking Backpack|Sports|3499~⛷️|Ski Goggles|Sports|2999~🏋️|Weight Bench|Sports|6999~🏋️|Kettlebell|Sports|1299~🚴|Cycling Helmet|Sports|1999~🚴|Cycling Gloves|Sports|799~🏃|Sports Running Watch|Sports|4999~🧘|Resistance Bands Set|Sports|499~🏊|Swimming Kickboard|Sports|599~🥊|Punching Bag|Sports|2999~🎮|Gaming Laptop|Gaming|79999~🖥️|Gaming Desktop PC|Gaming|89999~🎮|PlayStation Console|Gaming|49990~🎮|Xbox Console|Gaming|49990~🎮|Nintendo Switch Console|Gaming|24999~🎮|Gaming Controller|Gaming|3999~🎧|Wireless Gaming Headset|Gaming|4999~⌨️|Mechanical Gaming Keyboard|Gaming|3499~🖱️|Gaming Mouse|Gaming|1999~🖥️|Gaming Monitor|Gaming|14999~🪑|Gaming Chair|Gaming|9999~🎮|Gaming Steering Wheel|Gaming|12999~🎮|Arcade Fight Stick|Gaming|7999~🎮|Handheld Gaming Console|Gaming|15999~🎥|Game Capture Card|Gaming|6999~🌐|Gaming Router|Gaming|4999~💡|RGB Gaming Light Strip|Gaming|999~🧊|Laptop Cooling Pad|Gaming|1299~🕹️|Retro Game Controller|Gaming|1499~📺|OLED Smart TV|TVs|79999~📺|QLED Smart TV|TVs|59999~📺|Mini LED TV|TVs|89999~📺|4K Android TV|TVs|32999~📺|8K Smart TV|TVs|149999~📺|HD Ready Smart TV|TVs|14999~🔊|Dolby Atmos Soundbar|TVs|14999~📡|TV Streaming Stick|TVs|3999~🎧|Over-Ear Headphones|Audio|2999~🎧|Noise Cancelling Headphones|Audio|7999~🎧|Wired Headphones|Audio|799~🎧|True Wireless Earbuds|Audio|1999~🎧|Studio Monitor Headphones|Audio|8999~🎤|USB Microphone|Audio|2499~🔊|Portable Party Speaker|Audio|4999~🔊|Smart Speaker|Audio|3499~🎚️|Audio Mixer|Audio|6999~🎼|DAC Headphone Amplifier|Audio|4999~📱|5G Smartphone|Gadgets|19999~📱|Foldable Smartphone|Gadgets|89999~📱|Android Tablet|Gadgets|14999~📱|iPad Tablet|Gadgets|34999~⌚|GPS Smartwatch|Gadgets|6999~⌚|Rugged Smartwatch|Gadgets|4999~📷|Mirrorless Camera|Gadgets|59999~📷|DSLR Camera|Gadgets|44999~📸|Instant Camera|Gadgets|6999~🚁|Camera Drone|Gadgets|24999~📽️|Portable Projector|Gadgets|14999~🖥️|4K Computer Monitor|Gadgets|17999~🖥️|Ultrawide Monitor|Gadgets|29999~⌨️|Wireless Keyboard|Gadgets|1299~🖱️|Bluetooth Mouse|Gadgets|999~💾|External SSD|Gadgets|4999~💾|Portable Hard Drive|Gadgets|3999~🔋|Fast Charging Power Bank|Gadgets|1999~🔌|USB-C Hub|Gadgets|1499~🔌|GaN Fast Charger|Gadgets|1999~📶|Mesh WiFi System|Gadgets|7999~📹|Smart Security Camera|Gadgets|2499~🔔|Smart Video Doorbell|Gadgets|4999~🏠|Smart Home Hub|Gadgets|3999~💡|Smart LED Strip|Gadgets|999~🖨️|Portable Photo Printer|Gadgets|8999'.split('~').map(s=>{const a=s.split('|');return{e:a[0],n:a[1],cat:a[2],base:+a[3],nl:a[1].toLowerCase(),cl:a[2].toLowerCase()}}));
+
+TY.push(...'🧠|Desktop Processor|PC Components|12999~🎛️|Motherboard|PC Components|9999~🧩|Graphics Card|PC Components|24999~🧠|RAM Memory Kit|PC Components|3999~💾|NVMe SSD|PC Components|4999~⚡|PC Power Supply|PC Components|4999~🖥️|PC Cabinet|PC Components|3999~❄️|CPU Liquid Cooler|PC Components|6999~🌬️|CPU Air Cooler|PC Components|2499~🌀|Case Cooling Fan|PC Components|799~🔌|UPS Battery Backup|PC Components|4999~📀|External DVD Drive|PC Components|1499~🖥️|Mini PC|Computers|19999~💻|Chromebook|Computers|21999~🖥️|All-in-One Desktop|Computers|39999~🖥️|Portable Monitor|Computers|8999~🖊️|Drawing Tablet|Computers|4999~🖊️|Stylus Pen|Computers|1999~🎥|Webcam|Computers|1999~🎙️|Streaming Microphone Arm|Computers|1499~📷|Webcam Light|Computers|999~🖨️|Laser Printer|Office|12999~🖨️|Ink Tank Printer|Office|11999~📠|Document Scanner|Office|6999~📽️|Projector Screen|Office|2499~🗄️|Filing Cabinet|Office|6999~🛏️|Mattress|Home|8999~🛌|Pillow Set|Home|999~🧺|Laundry Basket|Home|699~🧹|Vacuum Cleaner|Home|6999~🧼|Robot Vacuum Cleaner|Home|19999~🧽|Steam Mop|Home|4999~🌫️|Humidifier|Home|2499~🌀|Dehumidifier|Home|9999~🪟|Air Cooler|Appliances|8999~🧊|Deep Freezer|Appliances|19999~🍽️|Dishwasher|Appliances|29999~🧺|Clothes Dryer|Appliances|24999~🧹|Cordless Stick Vacuum|Appliances|8999~🍟|Air Fryer|Kitchen|4999~🥣|Food Processor|Kitchen|5999~🍞|Sandwich Maker|Kitchen|1499~🧇|Waffle Maker|Kitchen|2499~🥛|Electric Kettle|Kitchen|999~🍲|Induction Cooktop|Kitchen|2499~🥤|Juicer|Kitchen|2999~🍨|Ice Cream Maker|Kitchen|4999~⚖️|Kitchen Weighing Scale|Kitchen|699~🍴|Cutlery Set|Kitchen|999~🧊|Ice Maker|Kitchen|8999~🧳|Cabin Suitcase|Travel|2999~🎒|Laptop Backpack|Travel|1999~🧭|Travel GPS|Travel|8999~🔋|Travel Adapter|Travel|999~🛏️|Travel Pillow|Travel|499~🧴|Toiletry Bag|Travel|599~🏕️|Sleeping Bag|Outdoor|2499~🔦|Rechargeable Torch|Outdoor|699~🏮|Camping Lantern|Outdoor|999~🧭|Compass|Outdoor|399~🥾|Hiking Boots|Outdoor|3999~🧤|Cycling Knee Guards|Sports|999~🛹|Skateboard Helmet|Sports|1499~🏸|Badminton Shoes|Sports|2499~🏏|Cricket Kit Bag|Sports|1799~⚽|Football Boots|Sports|2499~🏀|Basketball Hoop|Sports|4999~🏓|Table Tennis Net Set|Sports|499~🧘|Foam Roller|Sports|999~🏋️|Adjustable Dumbbells|Sports|7999~🚴|Bicycle Repair Kit|Sports|699~🏊|Swimming Training Fins|Sports|1299~🎮|VR Gaming Headset|Gaming|24999~🎮|Gaming Console Dock|Gaming|2999~🎮|Console Charging Station|Gaming|1999~🎮|Gaming Thumb Grips|Gaming|299~🕹️|Arcade Joystick|Gaming|3499~🎧|Gaming Earbuds|Gaming|2499~🖥️|Monitor Light Bar|Gaming|1999~🪑|Ergonomic Footrest|Gaming|1499~🎮|Gaming Subscription Card|Gaming|999~📺|TV Wall Mount|TV Accessories|999~📡|Indoor TV Antenna|TV Accessories|699~🔊|Bookshelf Speakers|Audio|5999~🔊|Studio Monitor Speaker|Audio|8999~🎧|Bluetooth Audio Transmitter|Audio|1499~🎚️|Audio Interface|Audio|6999~🎤|Wireless Microphone Set|Audio|4999~🎼|Portable CD Player|Audio|2999~📷|Camera Gimbal|Photography|8999~📸|Camera Flash|Photography|4999~🔭|Telephoto Camera Lens|Photography|24999~📷|Camera Cleaning Kit|Photography|499~🎞️|Photo Paper Pack|Photography|699~📹|Action Camera Mount Kit|Photography|999~🚁|Drone Battery|Photography|4999~🎥|Video Tripod|Photography|3999~⌚|Smart Ring|Wearables|7999~🥽|Smart Glasses|Wearables|14999~📍|Bluetooth Tracker Tag|Wearables|999~🩺|Digital Weighing Scale|Health Devices|999~🌡️|Room Thermometer|Health Devices|399~💨|Nebulizer|Health Devices|1499~🪥|Water Flosser|Health Devices|1999~🧘|Massage Gun|Wellness|2999~💆|Foot Massager|Wellness|3999~🛌|Neck Massager|Wellness|1999~🍼|Baby Monitor|Baby|2999~🍼|Bottle Sterilizer|Baby|1999~🧸|Baby Activity Gym|Baby|1499~🚼|Baby Safety Gate|Baby|2499~🐶|Pet Camera|Pets|2999~🐾|Automatic Pet Feeder|Pets|3999~🐈|Cat Litter Box|Pets|999~🐕|Pet Grooming Kit|Pets|1499~🚗|Car Phone Mount|Automotive|499~🔋|Car Jump Starter|Automotive|3999~🛞|Tyre Inflator|Automotive|1999~🚘|Car Vacuum Cleaner|Automotive|2499~📻|Car Bluetooth Adapter|Automotive|799~🧰|Car Emergency Kit|Automotive|1499~🔌|EV Portable Charger|Automotive|14999~🚲|Electric Bicycle|Automotive|39999~🛴|Electric Scooter|Automotive|29999~🛡️|Bike Riding Jacket|Automotive|2499~🎹|Digital Piano|Music|24999~🎸|Electric Guitar|Music|14999~🎧|Studio Headphone Stand|Music|799~🥁|Electronic Drum Kit|Music|29999~🎼|Guitar Effects Pedal|Music|4999~🎻|Violin|Music|5999~🎺|Ukulele|Music|1499~🪴|Garden Sprinkler|Garden|999~🌿|Plant Grow Light|Garden|1499~🪴|Electric Lawn Mower|Garden|8999~🧹|Leaf Blower|Garden|4999~🪴|Garden Tool Set|Garden|1299~🧰|Cordless Drill Set|Tools|4999~🪚|Circular Saw|Tools|6999~🔩|Electric Screwdriver|Tools|1499~🧯|Fire Safety Extinguisher|Tools|1499~🪜|Tool Storage Cabinet|Tools|4999~📚|Dictionary|Books|499~📘|Coding Book|Books|699~🗒️|Planner Notebook|Stationery|299~🖍️|Marker Set|Stationery|399~✂️|Paper Cutting Machine|Crafts|4999~🧵|Sewing Machine|Crafts|6999~🧶|Knitting Kit|Crafts|599~🎨|Acrylic Paint Set|Crafts|999~🧩|3D Puzzle Kit|Toys|799~🤖|STEM Robotics Kit|Toys|2999~🔬|Kids Microscope|Toys|1999~🔭|Kids Telescope|Toys|2499~🚂|Electric Toy Train|Toys|1799~🧱|Building Blocks Set|Toys|999~🏠|Smart Thermostat|Smart Home|4999~🔐|Smart Door Lock|Smart Home|6999~🚨|Smart Motion Sensor|Smart Home|999~💧|Smart Water Leak Sensor|Smart Home|1499~🌡️|Smart Temperature Sensor|Smart Home|999~🔌|Smart Energy Meter|Smart Home|1999~🪟|Smart Curtain Motor|Smart Home|4999~🛜|WiFi Range Extender|Networking|1499~🌐|WiFi 6 Router|Networking|3999~🌐|WiFi 7 Router|Networking|9999~🔗|Network Switch|Networking|1999~📡|4G LTE Hotspot|Networking|2499~📡|5G Mobile Hotspot|Networking|8999~🔐|NAS Storage System|Storage|19999~💾|Memory Card|Storage|699~💽|USB Flash Drive|Storage|399~🔋|Rechargeable AA Battery Set|Power|799~🔌|Wireless Charging Pad|Power|999~🔋|Solar Power Bank|Power|2499~⚡|Portable Power Station|Power|24999~☀️|Solar Panel Kit|Power|9999'.split('~').map(s=>{const a=s.split('|');return{e:a[0],n:a[1],cat:a[2],base:+a[3],nl:a[1].toLowerCase(),cl:a[2].toLowerCase()}}));
+
+const ED=['','2024 Edition','2025 Edition','Gen 2','Gen 3','Special Edition','Combo Pack','Value Pack','Premium Series'],EDL=ED.map(s=>s.toLowerCase()),NB=BR.length,NT=TY.length,NV=NB*NT*100*ED.length,P=7919,VC=new Map();
+function vp(i){let o=VC.get(i);if(o)return o;const b=i%NB,t=((i/NB)|0)%NT,v=((i/(NB*NT))|0)%100,e=(i/(NB*NT*100))|0,T=TY[t],m=(v/10)|0;
+ const base=Math.max(10,Math.round(T.base*(.75+(b%8)*.07)*(1+m*.05)*(1+e*.03)/10)*10),r=rng(i*31+5);
+ o={id:1000+i,e:T.e,name:BR[b]+' '+T.n+' '+MO[m]+' ('+COL[v%10]+')'+(e?' '+ED[e]:''),cat:T.cat,base,off:[0,1,2,3].map(()=>Math.round((r()-.4)*base*.08/10)*10)};
+ Object.defineProperty(o,'h',{configurable:true,get(){const h=STORES.map((s,k)=>hist(o,k));Object.defineProperty(o,'h',{value:h});return h}});
+ VC.set(i,o);return o}
+function getP(id){return id<1000?PRODUCTS[id-1]:vp(id-1000)}
+function matcher(query,cat){const t=query.trim().toLowerCase(),link=/^https?:\/\//.test(t);
+ const words=link?t.replace(/[^a-z0-9]+/g,' ').split(' ').filter(x=>x.length>3):(t?t.split(/\s+/):[]);
+ const ok=s=>link?words.some(w=>s.includes(w)):words.every(w=>s.includes(w));
+ const cur=PRODUCTS.filter(p=>(cat==='All'||p.cat===cat)&&ok((p.name+' '+p.cat+' '+L(p.name)+' '+LC(p.cat)).toLowerCase())).map(p=>p.id);
+ const fl=words.map(w=>({b:BR.map(s=>(s.toLowerCase()+' '+L(s).toLowerCase()).includes(w)),t:TY.map(x=>(x.nl+' '+x.cl+' '+L(x.n).toLowerCase()+' '+LC(x.cat).toLowerCase()).includes(w)),m:MO.map(s=>(s.toLowerCase()+' '+L(s).toLowerCase()).includes(w)),c:COLL.map((s,i)=>(s+' '+L(COL[i]).toLowerCase()).includes(w)),e:EDL.map(s=>s.includes(w))}));
+ let ci=0,k=0;
+ return{next(n){const out=[];while(out.length<n&&ci<cur.length)out.push(cur[ci++]);
+  while(out.length<n&&k<NV){const i=(k++*P)%NV,b=i%NB,ti=((i/NB)|0)%NT,v=((i/(NB*NT))|0)%100,ee=(i/(NB*NT*100))|0,T=TY[ti];
+   if(cat!=='All'&&T.cat!==cat)continue;
+   if(fl.length){let r=!link;for(let j=0;j<fl.length;j++){const f=fl[j],h=f.b[b]||f.t[ti]||f.m[(v/10)|0]||f.c[v%10]||f.e[ee];if(link){if(h){r=true;break}}else if(!h){r=false;break}}if(!r)continue}
+   out.push(1000+i)}
+  return out},done(){return ci>=cur.length&&k>=NV}}}
+const LN={en:'English',hi:'हिन्दी',bn:'বাংলা',mr:'मराठी',ta:'தமிழ்',te:'తెలుగు',gu:'ગુજરાતી',kn:'ಕನ್ನಡ',ml:'മലയാളം',pa:'ਪੰਜਾਬੀ',or:'ଓଡ଼ିଆ',as:'অসমীয়া',ur:'اردو',ne:'नेपाली'};
+const TR={
+en:{title:'Find the lowest price, everywhere.',sub:'Compare prices across four stores and get alerted when the price drops.',search:'Search',ph:'Search a product or paste a link',compare:'Compare',alerts:'Alerts',more:'Load more',back:'Back to results',hist:'Price history',alert:'Price drop alert',notify:'Notify me',buy:'Buy',prods:'products',results:'results'},
+hi:{title:'हर जगह सबसे कम कीमत पाएँ।',sub:'चार दुकानों की कीमतों की तुलना करें और कीमत गिरने पर अलर्ट पाएँ।',search:'खोजें',ph:'कोई उत्पाद खोजें या लिंक पेस्ट करें',compare:'तुलना',alerts:'अलर्ट',more:'और दिखाएँ',back:'परिणामों पर वापस',hist:'कीमत का इतिहास',alert:'कीमत गिरने पर अलर्ट',notify:'मुझे सूचित करें',buy:'खरीदें',prods:'उत्पाद',results:'परिणाम'},
+bn:{title:'সব জায়গায় সবচেয়ে কম দাম খুঁজুন।',sub:'চারটি দোকানের দাম তুলনা করুন এবং দাম কমলে অ্যালার্ট পান।',search:'খুঁজুন',ph:'পণ্য খুঁজুন বা লিংক পেস্ট করুন',compare:'তুলনা',alerts:'অ্যালার্ট',more:'আরও দেখুন',back:'ফলাফলে ফিরে যান',hist:'দামের ইতিহাস',alert:'দাম কমার অ্যালার্ট',notify:'আমাকে জানান',buy:'কিনুন',prods:'পণ্য',results:'ফলাফল'},
+mr:{title:'सर्वत्र सर्वात कमी किंमत शोधा.',sub:'चार दुकानांमधील किमतींची तुलना करा आणि किंमत कमी झाल्यावर अलर्ट मिळवा.',search:'शोधा',ph:'उत्पादन शोधा किंवा लिंक पेस्ट करा',compare:'तुलना',alerts:'अलर्ट',more:'आणखी दाखवा',back:'निकालांकडे परत',hist:'किंमतीचा इतिहास',alert:'किंमत घटल्याचा अलर्ट',notify:'मला कळवा',buy:'खरेदी करा',prods:'उत्पादने',results:'निकाल'},
+ta:{title:'எங்கும் குறைந்த விலையைக் கண்டறியுங்கள்.',sub:'நான்கு கடைகளின் விலைகளை ஒப்பிட்டு, விலை குறையும்போது எச்சரிக்கை பெறுங்கள்.',search:'தேடு',ph:'பொருளைத் தேடுங்கள் அல்லது இணைப்பை ஒட்டுங்கள்',compare:'ஒப்பிடு',alerts:'எச்சரிக்கைகள்',more:'மேலும் காட்டு',back:'முடிவுகளுக்குத் திரும்பு',hist:'விலை வரலாறு',alert:'விலை குறைப்பு எச்சரிக்கை',notify:'எனக்குத் தெரிவிக்கவும்',buy:'வாங்கு',prods:'பொருட்கள்',results:'முடிவுகள்'},
+te:{title:'ఎక్కడైనా తక్కువ ధర కనుగొనండి.',sub:'నాలుగు దుకాణాల ధరలను పోల్చండి, ధర తగ్గినప్పుడు అలర్ట్ పొందండి.',search:'వెతకండి',ph:'ఉత్పత్తిని వెతకండి లేదా లింక్ పేస్ట్ చేయండి',compare:'పోల్చండి',alerts:'అలర్ట్‌లు',more:'మరిన్ని చూపండి',back:'ఫలితాలకు తిరిగి',hist:'ధర చరిత్ర',alert:'ధర తగ్గింపు అలర్ట్',notify:'నాకు తెలియజేయండి',buy:'కొనండి',prods:'ఉత్పత్తులు',results:'ఫలితాలు'},
+gu:{title:'દરેક જગ્યાએ સુથી ઓછી કિંમત શોધો.',sub:'ચાર દુકાનોની કિંમતોની તુલના કરો અને કિંમત ઘટે ત્યારે એલર્ટ મેળવો.',search:'શોધો',ph:'ઉત્પાદન શોધો અથવા લિંક પેસ્ટ કરો',compare:'તુલના',alerts:'એલર્ટ',more:'વધુ બતાવો',back:'પરિણામો પર પાછા',hist:'કિંમતનો ઇતિહાસ',alert:'કિંમત ઘટાડાનું એલર્ટ',notify:'મને જણાવો',buy:'ખરીદો',prods:'ઉત્પાદનો',results:'પરિણામો'},
+kn:{title:'ಎಲ್ಲೆಡೆ ಕಡಿಮೆ ಬೆಲೆ ಹುಡುಕಿ.',sub:'ನಾಲ್ಕು ಅಂಗಡಿಗಳ ಬೆಲೆಗಳನ್ನು ಹೋಲಿಸಿ, ಬೆಲೆ ಇಳಿದಾಗ ಎಚ್ಚರಿಕೆ ಪಡೆಯಿರಿ.',search:'ಹುಡುಕಿ',ph:'ಉತ್ಪನ್ನ ಹುಡುಕಿ ಅಥವಾ ಲಿಂಕ್ ಅಂಟಿಸಿ',compare:'ಹೋಲಿಕೆ',alerts:'ಎಚ್ಚರಿಕೆಗಳು',more:'ಇನ್ನಷ್ಟು ತೋರಿಸಿ',back:'ಫಲಿತಾಂಶಗಳಿಗೆ ಹಿಂತಿರುಗಿ',hist:'ಬೆಲೆ ಇತಿಹಾಸ',alert:'ಬೆಲೆ ಇಳಿಕೆ ಎಚ್ಚರಿಕೆ',notify:'ನನಗೆ ತಿಳಿಸಿ',buy:'ಖರೀದಿಸಿ',prods:'ಉತ್ಪನ್ನಗಳು',results:'ಫಲಿತಾಂಶಗಳು'},
+ml:{title:'എല്ലായിടത്തും ഏറ്റവും കുറഞ്ഞ വില കണ്ടെത്തൂ.',sub:'നാല് കടകളിലെ വിലകൾ താരതമ്യം ചെയ്യൂ, വില കുറയുമ്പോൾ അലർട്ട് നേടൂ.',search:'തിരയുക',ph:'ഉൽപ്പന്നം തിരയുക അല്ലെങ്കിൽ ലിങ്ക് പേസ്റ്റ് ചെയ്യുക',compare:'താരതമ്യം',alerts:'അലർട്ടുകൾ',more:'കൂടുതൽ കാണിക്കുക',back:'ഫലങ്ങളിലേക്ക് മടങ്ങുക',hist:'വിലയുടെ ചരിത്രം',alert:'വില കുറയുമ്പോൾ അലർട്ട്',notify:'എന്നെ അറിയിക്കൂ',buy:'വാങ്ങുക',prods:'ഉൽപ്പന്നങ്ങൾ',results:'ഫലങ്ങൾ'},
+pa:{title:'ਹਰ ਥਾਂ ਸਭ ਤੋਂ ਘੱਟ ਕੀਮਤ ਲੱਭੋ।',sub:'ਚਾਰ ਦੁਕਾਨਾਂ ਦੀਆਂ ਕੀਮਤਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ ਅਤੇ ਕੀਮਤ ਘਟਣ ਤੇ ਅਲਰਟ ਪਾਓ।',search:'ਲੱਭੋ',ph:'ਉਤਪਾਦ ਲੱਭੋ ਜਾਂ ਲਿੰਕ ਪੇਸਟ ਕਰੋ',compare:'ਤੁਲਨਾ',alerts:'ਅਲਰਟ',more:'ਹੋਰ ਦਿਖਾਓ',back:'ਨਤੀਜਿਆਂ ਤੇ ਵਾਪਸ',hist:'ਕੀਮਤ ਦਾ ਇਤਿਹਾਸ',alert:'ਕੀਮਤ ਘਟਣ ਦਾ ਅਲਰਟ',notify:'ਮੈਨੂੰ ਦੱਸੋ',buy:'ਖਰੀਦੋ',prods:'ਉਤਪਾਦ',results:'ਨਤੀਜੇ'},
+or:{title:'ସବୁଠି ସବୁଠାରୁ କମ୍ ଦାମ୍ ଖୋଜନ୍ତୁ।',sub:'ଚାରୋଟି ଦୋକାନର ଦାମ୍ ତୁଳନା କରନ୍ତୁ ଏବଂ ଦାମ୍ କମିଲେ ଆଲର୍ଟ ପାଆନ୍ତୁ।',search:'ଖୋଜନ୍ତୁ',ph:'ଉତ୍ପାଦ ଖୋଜନ୍ତୁ କିମ୍ବା ଲିଙ୍କ ପେଷ୍ଟ କରନ୍ତୁ',compare:'ତୁଳନା',alerts:'ଆଲର୍ଟ',more:'ଆହୁରି ଦେଖାନ୍ତୁ',back:'ଫଳାଫଳକୁ ଫେରନ୍ତୁ',hist:'ଦାମର ଇତିହାସ',alert:'ଦାମ୍ କମିବା ଆଲର୍ଟ',notify:'ମୋତେ ଜଣାନ୍ତୁ',buy:'କିଣନ୍ତୁ',prods:'ଉତ୍ପାଦ',results:'ଫଳାଫଳ'},
+as:{title:'সকলোতে আটাইতকৈ কম দাম বিচাৰক।',sub:'চাৰিখন দোকানৰ দাম তুলনা কৰক আৰু দাম কমিলে এলাৰ্ট পাওক।',search:'বিচাৰক',ph:'সামগ্ৰী বিচাৰক বা লিংক পেষ্ট কৰক',compare:'তুলনা',alerts:'এলাৰ্ট',more:'অধিক দেখুৱাওক',back:'ফলাফললৈ উভতি যাওক',hist:'দামৰ ইতিহাস',alert:'দাম কমাৰ এলাৰ্ট',notify:'মোক জনাওক',buy:'কিনক',prods:'সামগ্ৰী',results:'ফলাফল'},
+ur:{title:'ہر جگہ سب سے کم قیمت تلاش کریں۔',sub:'چار دکانوں کی قیمتوں کا موازنہ کریں اور قیمت گرنے پر الرٹ حاصل کریں۔',search:'تلاش کریں',ph:'پروڈکٹ تلاش کریں یا لنک پیسٹ کریں',compare:'موازنہ',alerts:'الرٹس',more:'مزید دکھائیں',back:'نتائج پر واپس',hist:'قیمت کی تاریخ',alert:'قیمت گرنے کا الرٹ',notify:'مجھے بتائیں',buy:'خریدیں',prods:'مصنوعات',results:'نتائج'},
+ne:{title:'जतातै सबैभन्दा कम मूल्य पाउनुहोस्।',sub:'चार पसलका मूल्यहरू तुलना गर्नुहोस् र मूल्य घटेमा अलर्ट पाउनुहोस्।',search:'खोज्नुहोस्',ph:'उत्पादन खोज्नुहोस् वा लिङ्क पेस्ट गर्नुहोस्',compare:'तुलना',alerts:'अलर्टहरू',more:'थप देखाउनुहोस्',back:'नतिजामा फर्कनुहोस्',hist:'मूल्यको इतिहास',alert:'मूल्य घटेको अलर्ट',notify:'मलाई जानकारी दिनुहोस्',buy:'किन्नुहोस्',prods:'उत्पादनहरू',results:'नतिजाहरू'}};
+let LG='en';try{LG=localStorage.getItem('pt-lang')||'en'}catch(e){}
+if(!LN[LG])LG='en';
+function t(k){return (TR[LG]&&TR[LG][k])||TR.en[k]}
+function setLang(l){LG=l;try{localStorage.setItem('pt-lang',l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==='ur'?'rtl':'ltr';buildDR()}
+const D={hi:{'Smartphone':'स्मार्टफ़ोन','Power Bank':'पावर बैंक','Fast Charger':'फ़ास्ट चार्जर','Wireless Earbuds':'वायरलेस ईयरबड्स','Bluetooth Speaker':'ब्लूटूथ स्पीकर','Neckband Earphones':'नेकबैंड ईयरफ़ोन','Laptop':'लैपटॉप','Wireless Mouse':'वायरलेस माउस','Keyboard Piano':'कीबोर्ड पियानो','Keyboard':'कीबोर्ड','Pen Drive':'पेन ड्राइव','Smartwatch':'स्मार्टवॉच','Fitness Band':'फ़िटनेस बैंड','Smart TV':'स्मार्ट टीवी','Soundbar':'साउंडबार','Action Camera':'एक्शन कैमरा','Camera Tripod':'कैमरा ट्राइपॉड','Gaming Controller':'गेमिंग कंट्रोलर','Gaming Headset':'गेमिंग हेडसेट','Cricket Bat':'क्रिकेट बल्ला','Football':'फ़ुटबॉल','Badminton Racquet':'बैडमिंटन रैकेट','Racquet':'रैकेट','Dumbbell Set':'डम्बल सेट','Yoga Mat':'योगा मैट','Bicycle':'साइकिल','Running Shoes':'दौड़ने के जूते','Basketball':'बास्केटबॉल','Swim Goggles':'तैराकी चश्मा','Boxing Gloves':'बॉक्सिंग दस्ताने','T-Shirt':'टी-शर्ट','Jeans':'जींस','Kurta':'कुर्ता','Jacket':'जैकेट','Sneakers':'स्नीकर्स','Handbag':'हैंडबैग','Sunglasses':'धूप का चश्मा','Analog Watch':'एनालॉग घड़ी','Bedsheet Set':'चादर सेट','LED Lamp':'एलईडी लैंप','Wall Mirror':'दीवार का शीशा','Detergent Pack':'डिटर्जेंट पैक','Air Conditioner':'एयर कंडीशनर','Washing Machine':'वॉशिंग मशीन','Ceiling Fan':'सीलिंग फ़ैन','Water Heater':'वॉटर हीटर','Cookware Set':'कुकवेयर सेट','Mixer Grinder':'मिक्सर ग्राइंडर','Rice Cooker':'राइस कुकर','Coffee Maker':'कॉफ़ी मेकर','Lunch Box':'टिफ़िन बॉक्स','Lipstick':'लिपस्टिक','Face Wash':'फ़ेस वॉश','Hair Dryer':'हेयर ड्रायर','Perfume':'इत्र','Novel':'उपन्यास','Self-Help Book':'प्रेरक पुस्तक','Exam Guide':'परीक्षा गाइड','Soft Toy':'सॉफ़्ट खिलौना','Puzzle Set':'पहेली सेट','Board Game':'बोर्ड गेम','RC Car':'रिमोट कंट्रोल कार','Notebook Set':'कॉपी सेट','Pen Pack':'पेन पैक','Colour Set':'रंग सेट','Dog Food':'कुत्ते का खाना','Cat Food':'बिल्ली का खाना','Pet Bed':'पालतू जानवर का बिस्तर','Aquarium Kit':'एक्वेरियम किट','Helmet':'हेलमेट','Car Cover':'कार कवर','Bike Accessory Kit':'बाइक एक्सेसरी किट','Baby Diapers':'बच्चों के डायपर','Baby Stroller':'बेबी स्ट्रॉलर','Vitamin Pack':'विटामिन पैक','Digital Thermometer':'डिजिटल थर्मामीटर','Protein Powder':'प्रोटीन पाउडर','Drill Machine':'ड्रिल मशीन','Tool Kit':'औज़ार किट','Office Chair':'ऑफ़िस कुर्सी','Bookshelf':'किताबों की अलमारी','Sofa Set':'सोफ़ा सेट','Trolley Bag':'ट्रॉली बैग','Backpack':'बैकपैक','Guitar':'गिटार','Planter Set':'गमला सेट','Garden Hose':'बगीचे का पाइप','Chocolate Box':'चॉकलेट बॉक्स','Tea Pack':'चाय पैक','Cookie Pack':'कुकी पैक','Dry Nuts Pack':'मेवा पैक','Printer':'प्रिंटर','Paper Ream':'कागज़ का रिम','Calculator':'कैलकुलेटर','Tablet':'टैबलेट','E-Reader':'ई-रीडर','Monitor':'मॉनिटर','WiFi Router':'वाई-फ़ाई राउटर','Projector':'प्रोजेक्टर','Drone':'ड्रोन','Camera Lens':'कैमरा लेंस','Smart Plug':'स्मार्ट प्लग','Video Doorbell':'वीडियो डोरबेल','Curtain Set':'पर्दा सेट','Carpet':'कालीन','Wall Art':'दीवार की सजावट','Scented Candle Set':'सुगंधित मोमबत्ती सेट','Dustbin':'कूड़ेदान','Microwave Oven':'माइक्रोवेव ओवन','Water Purifier':'वॉटर प्यूरीफ़ायर','Iron Box':'इस्त्री (प्रेस)','Air Purifier':'एयर प्यूरीफ़ायर','Refrigerator':'रेफ़्रिजरेटर','Toaster':'टोस्टर','Pressure Cooker':'प्रेशर कुकर','Dinner Set':'डिनर सेट','Knife Set':'चाकू सेट','Basmati Rice 5kg':'बासमती चावल 5 किलो','Wheat Atta 10kg':'गेहूँ का आटा 10 किलो','Cooking Oil 5L':'खाना पकाने का तेल 5 लीटर','Spice Masala Pack':'मसाला पैक','Instant Coffee':'इंस्टेंट कॉफ़ी','Breakfast Cereal':'नाश्ते का अनाज','Ghee 1L':'घी 1 लीटर','Electric Toothbrush':'इलेक्ट्रिक टूथब्रश','Body Lotion':'बॉडी लोशन','Soap Pack':'साबुन पैक','Razor Kit':'रेज़र किट','Sunscreen':'सनस्क्रीन','Shorts':'शॉर्ट्स','Socks Pack':'मोज़े पैक','Innerwear Pack':'इनरवियर पैक','Sandals':'सैंडल','Boots':'बूट','Winter Gloves':'सर्दी के दस्ताने','Kids Clothing Set':'बच्चों के कपड़ों का सेट','School Bag':'स्कूल बैग','Table Tennis Set':'टेबल टेनिस सेट','Cricket Ball Pack':'क्रिकेट गेंद पैक','Camping Tent':'कैंपिंग टेंट','Skateboard':'स्केटबोर्ड','Trekking Shoes':'ट्रेकिंग जूते','BP Monitor':'बीपी मॉनिटर','Dental Care Kit':'दंत देखभाल किट','First Aid Kit':'प्राथमिक चिकित्सा किट','Extension Board':'एक्सटेंशन बोर्ड','Smart LED Bulb Pack':'स्मार्ट एलईडी बल्ब पैक','Screwdriver Set':'पेचकस सेट','Ladder':'सीढ़ी','Car Tyre':'कार टायर','Car Dash Cam':'कार डैश कैम','Car Wash Kit':'कार वॉश किट','Drum Pad':'ड्रम पैड','Microphone':'माइक्रोफ़ोन','Craft Kit':'क्राफ़्ट किट','Gift Hamper':'गिफ़्ट हैम्पर','Desk Organizer':'डेस्क ऑर्गनाइज़र','File Folder Set':'फ़ाइल फ़ोल्डर सेट','Indoor Plant Pot':'इनडोर पौधे का गमला','Headphones':'हेडफ़ोन','Black':'काला','White':'सफ़ेद','Blue':'नीला','Red':'लाल','Green':'हरा','Grey':'स्लेटी','Silver':'सिल्वर','Gold':'सुनहरा','Pink':'गुलाबी','Navy':'नेवी ब्लू','Special Edition':'विशेष संस्करण','Edition':'संस्करण','Combo Pack':'कॉम्बो पैक','Value Pack':'वैल्यू पैक','Premium Series':'प्रीमियम सीरीज़'}};
+Object.assign(D.hi,{'Samsung':'सैमसंग','Galaxy':'गैलेक्सी','Sony':'सोनी','Apple':'ऐप्पल','MacBook':'मैकबुक','Air':'एयर','Noise':'नॉइज़','ColorFit':'कलरफ़िट','Pro':'प्रो','Smart LED TV':'स्मार्ट एलईडी टीवी','Smart':'स्मार्ट','LED':'एलईडी','TV':'टीवी','LG':'एलजी','Canon':'कैनन','EOS':'ईओएस','Mirrorless':'मिररलेस','Camera':'कैमरा','boAt':'बोट','Stone':'स्टोन','PlayStation':'प्लेस्टेशन','Slim':'स्लिम','SG':'एसजी','Kashmir Willow':'कश्मीर विलो','Nivia':'निविया','Size':'साइज़','Yonex':'योनेक्स','Astrox':'एस्ट्रॉक्स','Boldfit':'बोल्डफ़िट','Adjustable':'एडजस्टेबल','Hero':'हीरो','Sprint':'स्प्रिंट','Cycle':'साइकिल','Puma':'पूमा','Softride':'सॉफ़्टराइड','Nike':'नाइकी','Revolution':'रेवोल्यूशन','Levi’s':'लेवी’स','Slim Fit':'स्लिम फ़िट','Fit':'फ़िट','Wildcraft':'वाइल्डक्राफ़्ट','Ray-Ban':'रे-बैन','Wayfarer':'वेफ़ेयरर','Philips':'फ़िलिप्स','Air Fryer':'एयर फ़्रायर','Dyson':'डायसन','Cordless':'कॉर्डलेस','Vacuum':'वैक्यूम','Cleaner':'क्लीनर','Wakefit':'वेकफ़िट','Orthopedic':'ऑर्थोपेडिक','Mattress':'गद्दा','Queen':'क्वीन','Ton':'टन','Star':'स्टार','Split':'स्प्लिट','AC':'एसी','Front Load Washer':'फ्रंट लोड वॉशर','Prestige':'प्रेस्टीज','Non-stick':'नॉन-स्टिक','Maybelline':'मेबेलिन','Fit Me':'फ़िट मी','Foundation':'फ़ाउंडेशन','Beard Trimmer':'बियर्ड ट्रिमर','Atomic Habits':'एटमिक हैबिट्स','James Clear':'जेम्स क्लियर','LEGO':'लेगो','Classic':'क्लासिक','Creative':'क्रिएटिव','Bricks':'ब्रिक्स','Parker':'पार्कर','Vector':'वेक्टर','Roller Ball Pen':'रोलर बॉल पेन','Pedigree':'पेडिग्री','Adult':'एडल्ट','Bosch':'बॉश','MRF':'एमआरएफ़','Genius':'जीनियस','Grand':'ग्रैंड','Spalding':'स्पाल्डिंग','Wilson':'विल्सन','Tennis':'टेनिस','Clash':'क्लैश','Speedo':'स्पीडो','Swimming':'तैराकी','Cosco':'कॉस्को','Skipping Rope':'स्किपिंग रस्सी','Quechua':'क्वेचुआ','Person':'व्यक्ति','Decathlon':'डेकाथलॉन','Kalenji':'कलेंजी','Running':'रनिंग','Cap':'टोपी','Jaspo':'जास्पो','Table Tennis Bat Set':'टेबल टेनिस बैट सेट','Powermax':'पावरमैक्स','Motorised':'मोटरयुक्त','Treadmill':'ट्रेडमिल','iPhone':'आईफ़ोन','OnePlus':'वनप्लस','Nord':'नॉर्ड','Redmi':'रेडमी','Note':'नोट','Airdopes':'एयरडोप्स','Earbuds':'ईयरबड्स','AirPods':'एयरपॉड्स','HP':'एचपी','Pavilion':'पैविलियन','Core':'कोर','Logitech':'लॉजिटेक','Master':'मास्टर','Mouse':'माउस','Portable':'पोर्टेबल','SSD':'एसएसडी','Watch':'वॉच','Gen':'जेन','Crystal':'क्रिस्टल','Xbox':'एक्सबॉक्स','Wireless':'वायरलेस','Controller':'कंट्रोलर','Allen Solly':'एलन सॉली','Men’s':'पुरुषों की','Women’s':'महिलाओं की','Formal':'फ़ॉर्मल','Shirt':'शर्ट','W':'डब्ल्यू','Printed':'प्रिंटेड','Hooded':'हुडेड','Sweatshirt':'स्वेटशर्ट','Caprese':'कैप्रेसे','Tote Bag':'टोट बैग','Fossil':'फ़ॉसिल','Bata':'बाटा','Leather':'लेदर','Shoes':'जूते','Electric':'इलेक्ट्रिक','Nescafé':'नेस्कैफ़े','Dolce Gusto':'डोल्चे गुस्तो','Coffee Machine':'कॉफ़ी मशीन','Pigeon':'पिजन','Induction':'इंडक्शन','Cooktop':'कुकटॉप','Double Door':'डबल डोर','Fridge':'फ्रिज','Havells':'हैवेल्स','Bajaj':'बजाज','Storage':'स्टोरेज','Nilkamal':'नीलकमल','Seater':'सीटर','Fabric':'फ़ैब्रिक','Sofa':'सोफ़ा','WiFi':'वाई-फ़ाई','Bulb':'बल्ब','Dove':'डव','Intense':'इंटेंस','Repair':'रिपेयर','Shampoo':'शैम्पू','Davidoff':'डेविडऑफ़','Cool Water':'कूल वॉटर','EDT':'ईडीटी','Airwrap':'एयरव्रैप','Hair Styler':'हेयर स्टाइलर','The Psychology of Money':'पैसे का मनोविज्ञान','Rich Dad Poor Dad':'रिच डैड पुअर डैड','NCERT':'एनसीईआरटी','Class':'कक्षा','Science':'विज्ञान','Funskool':'फ़नस्कूल','Giant':'विशाल','Teddy Bear':'टेडी बियर','Hot Wheels':'हॉट व्हील्स','Gift':'गिफ़्ट','Pack':'पैक','Set':'सेट','Car':'कार','Ravensburger':'रेवेन्सबर्गर','Jigsaw Puzzle':'जिगसॉ पहेली','Classmate':'क्लासमेट','Notebook':'नोटबुक','Faber-Castell':'फ़ेबर-कैस्टल','Colour':'रंगीन','Pencils':'पेंसिल','Whiskas':'व्हिस्कस','Tyre':'टायर','Steelbird':'स्टीलबर्ड','Full Face':'फ़ुल फ़ेस','GoPro':'गोप्रो','Royal Canin':'रॉयल कैनिन','Maxi':'मैक्सी','Drools':'ड्रूल्स','Puppy':'पपी','Dentastix':'डेंटास्टिक्स','Dog Treats':'कुत्तों के ट्रीट्स','Indoor':'इनडोर','Me-O':'मी-ओ','Tuna':'ट्यूना','Tray':'ट्रे','Scoop':'स्कूप','Cat Litter':'कैट लिटर','Pet Me':'पेट मी','Clumping':'क्लंपिंग','Dogs':'कुत्तों','Large':'बड़ा','Leash':'पट्टा','Harness':'हार्नेस','Kong':'कॉन्ग','Chew':'चबाने वाला','Toy':'खिलौना','Rubber':'रबर','Squeaky':'चीं-चीं करने वाला','Scratching Post':'स्क्रैचिंग पोस्ट','Toys':'खिलौने','Stainless Steel':'स्टेनलेस स्टील','Pet':'पालतू','Feeding Bowl':'फ़ीडिंग बाउल','Automatic':'ऑटोमैटिक','Water Fountain':'वॉटर फ़ाउंटेन','Himalaya':'हिमालया','Erina-EP':'एरिना-ईपी','Dog Shampoo':'कुत्ते का शैम्पू','Grooming':'ग्रूमिंग','Brush':'ब्रश','Comb':'कंघी','Kit':'किट','Frontline Plus':'फ्रंटलाइन प्लस','Flea and Tick Drops':'पिस्सू और किलनी ड्रॉप्स','Carrier':'कैरियर','Travel':'ट्रैवल','Bag':'बैग','Aquarium':'एक्वेरियम','Fish Tank':'फ़िश टैंक','Filter':'फ़िल्टर','Taiyo':'तायो','Tropical Fish Food':'ट्रॉपिकल फ़िश फ़ूड','Bird Cage':'चिड़िया का पिंजरा','Medium':'मध्यम','Accessories':'एक्सेसरीज़','Versele-Laga':'वर्सेले-लागा','Parakeet Seed Mix':'पैराकीट बीज मिश्रण','Hamster':'हैम्स्टर','Cage':'पिंजरा','Wheel':'पहिया','Bottle':'बोतल','Pampers':'पैम्पर्स','Active':'एक्टिव','LuvLap':'लवलैप','Cerelac':'सेरेलैक','Wheat':'गेहूँ','Baby Cereal':'बेबी सीरियल','Chicco':'चिक्को','Car Seat':'कार सीट','Dr Trust':'डॉ. ट्रस्ट','Blood Pressure Monitor':'ब्लड प्रेशर मॉनिटर','Digital':'डिजिटल','Omron':'ओमरोन','MuscleBlaze':'मसलब्लेज़','Whey Protein':'व्हे प्रोटीन','Accu-Chek':'ऐक्यू-चेक','Glucometer':'ग्लूकोमीटर','HealthKart':'हेल्थकार्ट','Multivitamin':'मल्टीविटामिन','Tablets':'टैबलेट','Impact Drill Machine':'इम्पैक्ट ड्रिल मशीन','Stanley':'स्टैनली','Piece':'पीस','Eveready':'एवरेडी','Rechargeable':'रिचार्जेबल','LED Torch':'एलईडी टॉर्च','Aluminium':'एल्यूमीनियम','Foldable':'फ़ोल्डेबल','Green Soul':'ग्रीन सोल','Ergonomic':'एर्गोनोमिक','Shelf':'शेल्फ़','Bookcase':'बुककेस','Godrej Interio':'गोदरेज इंटीरियो','Door':'दरवाज़ा','Wardrobe':'अलमारी','Laptop Table':'लैपटॉप टेबल','Safari':'सफ़ारी','Suitcase':'सूटकेस','American Tourister':'अमेरिकन टूरिस्टर','Neck Pillow':'नेक तकिया','Eye Mask':'आई मास्क','Universal':'यूनिवर्सल','Adapter':'एडॉप्टर','Yamaha':'यामाहा','Acoustic':'अकूस्टिक','Casio':'कैसियो','Boya':'बोया','Lavalier':'लैवलियर','Pearl':'पर्ल','Beginner':'शुरुआती','Practice':'प्रैक्टिस','Pad':'पैड','Ugaoo':'उगाओ','Money Plant':'मनी प्लांट','Pot':'गमला','Garden Water Hose Pipe':'बगीचे का पानी का पाइप','Ceramic':'सिरेमिक','Planter':'गमला','Cadbury Celebrations':'कैडबरी सेलिब्रेशन्स','Tata Tea Gold':'टाटा टी गोल्ड','Britannia Good Day':'ब्रिटानिया गुड डे','Cookies':'कुकीज़','Family':'फ़ैमिली','Happilo':'हैप्पिलो','Premium':'प्रीमियम','Mixed Nuts':'मिक्स्ड नट्स','Tank':'टैंक','JK':'जेके','Copier':'कॉपियर','Paper':'कागज़','Sheets':'शीट','Scientific':'साइंटिफ़िक','Webcam':'वेबकैम','Surf Excel':'सर्फ़ एक्सेल','Matic':'मैटिक','Detergent':'डिटर्जेंट','Scotch-Brite':'स्कॉच-ब्राइट','Mop':'पोछा','Bucket':'बाल्टी','Camlin':'कैमलिन','Acrylic Paint':'एक्रिलिक पेंट','Colours':'रंग','Nanoflare':'नैनोफ़्लेयर','Arcsaber':'आर्कसेबर','Duora':'डुओरा','Voltric':'वोल्ट्रिक','Z-Force':'ज़ेड-फ़ोर्स','Muscle Power':'मसल पावर','Nanoray':'नैनोरे','Light':'लाइट','Li-Ning':'ली-निंग','Axforce':'एक्सफ़ोर्स','Tiger':'टाइगर','Windstorm':'विंडस्टॉर्म','Turbo Charging':'टर्बो चार्जिंग','Halbertec':'हैल्बर्टेक','Victor':'विक्टर','Thruster':'थ्रस्टर','Ryuga':'र्यूगा','Auraspeed':'ऑराएस्पीड','Jetspeed':'जेटस्पीड','Brave Sword':'ब्रेव स्वोर्ड','Apacs':'एपैक्स','Finapi':'फ़िनापी','Carlton':'कार्लटन','Kinesis':'काइनेसिस','Play':'प्ले','Game':'गेम','Babolat':'बैबोलैट','Satelite':'सैटेलाइट','Gravity':'ग्रैविटी','Power':'पावर','X-Feel':'एक्स-फ़ील','Origin':'ओरिजिन','Essential':'एसेंशियल','Carbonex':'कार्बोनेक्स','Plus':'प्लस','Lite':'लाइट','Max':'मैक्स','Mini':'मिनी','Ultra':'अल्ट्रा','Neo':'नियो','Prime':'प्राइम','with':'के साथ','and':'और','for':'के लिए','by':'द्वारा'});
+const HP='ज़ोर वेल क्रा निम तव लुम बिक्स क्वा ड्रो फ़ेन गल हेक्स जोव केल मार ऑर्ब पाइर रिन सोल टेक उरी वॉक्स वेन यार ज़ेब एडो ब्री साइल डेक्स ईऑन'.split(' '),HS='इक्स ऑन आरा एक्स इको'.split(' ');
+pre.forEach((a,i)=>suf.forEach((s,j)=>{D.hi[a+s]=HP[i]+HS[j]}));
+const DC={hi:{'Phones':'फ़ोन','Audio':'ऑडियो','Laptops':'लैपटॉप','Wearables':'पहनने योग्य डिवाइस','TVs':'टीवी','Cameras':'कैमरे','Gaming':'गेमिंग','Sports':'खेल','Fashion':'फ़ैशन','Home':'घर','Appliances':'उपकरण','Kitchen':'रसोई','Beauty':'सौंदर्य','Books':'किताबें','Toys':'खिलौने','Stationery':'स्टेशनरी','Pets':'पालतू जानवर','Automotive':'ऑटोमोबाइल','Baby':'शिशु','Health':'स्वास्थ्य','Tools':'औज़ार','Furniture':'फ़र्नीचर','Travel':'यात्रा','Music':'संगीत','Garden':'बगीचा','Snacks':'नाश्ता','Office':'दफ़्तर','Grocery':'किराना','All':'सभी'}};
+let DR=null;
+function buildDR(){const d=D[LG];DR=d?{d,re:new RegExp('(?<![A-Za-z])(?:'+Object.keys(d).sort((a,b)=>b.length-a.length).join('|')+')(?![A-Za-z])','g')}:null}
+function L(s){return DR?s.replace(DR.re,m=>DR.d[m]):s}
+function LC(c){const d=DC[LG];return d&&d[c]?d[c]:c}
+let M=null,shown=0;
+function card(p){return `<div class='card' data-id='${p.id}'><div class='emoji'>${p.e}</div><h3>${L(p.name)}</h3><div class='muted'>${LC(p.cat)}</div><div class='price'>${inr(best(p))}</div><span class='tag'>Lowest on ${STORES[p.h.findIndex(a=>a[DAYS-1]===best(p))].n}</span></div>`}
+function more(){const ids=M.next(24),gr=$('#gr');gr.insertAdjacentHTML('beforeend',ids.map(id=>card(getP(id))).join(''));shown+=ids.length;
+ const all=!q.trim()&&cat==='All',f=n=>n.toLocaleString('en-IN');
+ $('#cnt').textContent=shown?(all?`${f(shown)} / ${f(NV+PRODUCTS.length)} ${t('prods')}`:`${f(shown)} ${t('results')}${M.done()?'':'+'}`):'';
+ if(!shown)gr.innerHTML=`<div class='empty'>No products found. Try “sony”, “cricket”, “zorix” or “sofa”.</div>`;
+ $('#lm').style.display=M.done()?'none':''}
+function home(){setNav('h');
+ const cats=['All',...new Set([...PRODUCTS.map(p=>p.cat),...TY.map(t=>t.cat)])];
+ app.innerHTML=`<div class='hero'><h1>${t('title')}</h1><p>${t('sub')}</p><div class='search'><input id='q' placeholder='${t('ph')}' value='${q.replace(/'/g,'&#39;')}'><button class='btn' id='go'>${t('search')}</button></div></div><div class='chips'>${cats.map(c=>`<button class='chip${c===cat?' sel':''}' data-c='${c}'>${LC(c)}</button>`).join('')}</div><div class='muted' id='cnt' style='margin-bottom:10px'></div><div class='grid' id='gr'></div><div style='text-align:center;margin:20px'><button class='btn' style='padding:12px 26px' id='lm'>${t('more')}</button></div>`;
+ M=matcher(q,cat);shown=0;more();
+ const run=()=>{q=$('#q').value;home();$('#q').focus()};
+ $('#go').onclick=run;$('#q').onkeydown=e=>{if(e.key==='Enter')run()};
+ $('#lm').onclick=more;$('#gr').onclick=e=>{const c=e.target.closest('.card');if(c)detail(+c.dataset.id)};
+ app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;q=$('#q').value;home()})}
+const lgs=$('#lg');lgs.innerHTML=Object.keys(LN).map(k=>`<option value='${k}'>${LN[k]}</option>`).join('');lgs.value=LG;setLang(LG);lgs.onchange=()=>{setLang(lgs.value);home()};
+$("#nHome").onclick=home;$("#nWatch").onclick=alerts;home();
+</script>
+</body>
+</html>
